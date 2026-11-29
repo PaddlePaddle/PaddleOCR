@@ -63,8 +63,9 @@ services:
       - PADDLE_PDX_MODEL_SOURCE=${PADDLE_PDX_MODEL_SOURCE:-bos}
     volumes:
       - ./${HPS_SDK_DIR:-paddlex_hps_PaddleOCR-VL-1.8_sdk}/server/pipeline_config.yaml:/config/pipeline_config.yaml:ro
+      - ./vlm_server_config.yaml:/config/vlm_server_config.yaml:ro
       - ./genai_server_entrypoint.sh:/entrypoint.sh:ro
-    command: ["/bin/sh", "/entrypoint.sh"]
+    command: ["/bin/sh", "/entrypoint.sh", "/config/vlm_server_config.yaml"]
     deploy:
       resources:
         reservations:

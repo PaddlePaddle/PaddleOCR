@@ -125,6 +125,8 @@ Common examples:
 
 To adjust pipeline configurations (such as model path, batch size, deployment device, etc.), please refer to the Pipeline Configuration section in the [PaddleOCR-VL Usage Tutorial](https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/pipeline_usage/PaddleOCR-VL.en.md).
 
+For PaddleOCR-VL 1.8, HPS Compose passes [`vlm_server_config.yaml`](vlm_server_config.yaml) through `--backend_config` to start two vLLM HTTP frontends that share one inference engine. Adjust `api-server-count` in this file when using a VLM image that supports multiple frontends.
+
 ## API Usage
 
 ### Document Parsing

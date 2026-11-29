@@ -125,6 +125,8 @@ export HPS_MAX_CONCURRENT_INFERENCE_REQUESTS=8
 
 如需调整产线相关配置（如模型路径、批处理大小、部署设备等），请参考 [PaddleOCR-VL 使用教程](https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/pipeline_usage/PaddleOCR-VL.md) 中的产线配置调整说明章节。
 
+PaddleOCR-VL 1.8 的 HPS Compose 会通过 `--backend_config` 加载 [`vlm_server_config.yaml`](vlm_server_config.yaml)，默认启动两个共享同一推理引擎的 vLLM HTTP 前端。使用支持多前端启动的配套 VLM 镜像时，可以在这个文件中调整 `api-server-count`。
+
 ## API 使用
 
 ### 文档解析
