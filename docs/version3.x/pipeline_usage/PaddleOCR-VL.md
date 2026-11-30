@@ -747,6 +747,8 @@ for res in output:
     res.save_to_markdown(save_path=output_dir) ## 保存当前图像的markdown格式的结果
 ```
 
+PaddleOCR-VL-1.8 对至少两页的结果调用 `restructure_pages()` 时，如果同时开启 `merge_tables` 和 `relevel_titles`，会在 CPU 上执行文档后处理。首次使用时会从 BOS 下载后处理模型。离线 Python 环境可提前下载并解压[模型包](https://paddle-model-ecology.bj.bcebos.com/paddlex/PaddleX3.0/doc_postprocess/PaddleOCR-VL-1.8-doc-postprocess-models.tar.gz)，再将环境变量 `PADDLEX_DOC_POSTPROCESS_MODELS` 指向包含 `bundle.json` 的目录。
+
 如果您需要处理多个文件，**建议将包含文件的目录路径，或者文件路径列表传入 `predict` 方法**，以最大化处理效率。例如：
 
 ```python
@@ -1882,6 +1884,8 @@ paddleocr-vl-api             | INFO:     Uvicorn running on http://0.0.0.0:8080 
 ```
 
 在线镜像首次启动时需要联网下载模型。如需在离线环境中部署，请将两个镜像标签都改为离线版本，在联网机器上拉取并导出镜像，再将它们传输到离线机器上导入。
+
+离线 API 镜像内置 VL-1.8 文档后处理模型。处理多页 PDF 时，调用 `/restructure-pages`，或在 `/layout-parsing` 请求中设置 `restructurePages: true`，并启用 `mergeTables` 和 `relevelTitles`。
 
 Docker Compose 通过读取 `.env` 和 `compose.yaml` 文件中配置，先后启动 2 个容器，分别运行底层 VLM 推理服务，以及 PaddleOCR-VL 服务（产线服务）。
 

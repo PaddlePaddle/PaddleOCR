@@ -934,6 +934,8 @@ for res in output:
     res.save_to_markdown(save_path=output_dir) ## Save the current image's result in Markdown format
 ```
 
+With PaddleOCR-VL-1.8, `restructure_pages()` runs document post-processing on the CPU for two or more pages when both `merge_tables` and `relevel_titles` are enabled. The first call downloads the post-processing models from BOS. For an offline Python environment, download and extract the [model bundle](https://paddle-model-ecology.bj.bcebos.com/paddlex/PaddleX3.0/doc_postprocess/PaddleOCR-VL-1.8-doc-postprocess-models.tar.gz) in advance, then set `PADDLEX_DOC_POSTPROCESS_MODELS` to the directory containing `bundle.json`.
+
 If you need to process multiple files, **it is recommended to pass the directory path containing the files or a list of file paths to the `predict` method** to maximize processing efficiency. For example:
 
 ```python
@@ -2092,6 +2094,8 @@ paddleocr-vl-api             | INFO:     Uvicorn running on http://0.0.0.0:8080 
 ```
 
 The online images need internet access to download the models on first startup. For offline deployment, switch both image tags to the offline variants, then pull and export the images on an online machine and import them on the offline machine.
+
+The offline API image includes the VL-1.8 document post-processing models. For a multi-page PDF, call `/restructure-pages` or set `restructurePages: true` in the `/layout-parsing` request, with `mergeTables` and `relevelTitles` enabled.
 
 Docker Compose starts two containers in sequence by reading the configurations in the `.env` and `compose.yaml` files, running the underlying VLM inference service and the PaddleOCR-VL service (Pipeline) respectively.
 

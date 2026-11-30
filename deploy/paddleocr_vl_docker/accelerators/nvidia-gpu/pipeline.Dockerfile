@@ -52,7 +52,8 @@ RUN if [ "${BUILD_FOR_OFFLINE}" = 'true' ]; then \
         && mv PaddleOCR-VL-1.8_infer PaddleOCR-VL-1.8 \
         && rm -f UVDoc_infer.tar PP-LCNet_x1_0_doc_ori_infer.tar PP-DocLayoutV4_infer.tar PaddleOCR-VL-1.8_infer.tar \
         && mkdir -p "${HOME}/.paddlex/fonts" \
-        && wget -P "${HOME}/.paddlex/fonts" https://paddle-model-ecology.bj.bcebos.com/paddlex/PaddleX3.0/fonts/PingFang-SC-Regular.ttf; \
+        && wget -P "${HOME}/.paddlex/fonts" https://paddle-model-ecology.bj.bcebos.com/paddlex/PaddleX3.0/fonts/PingFang-SC-Regular.ttf \
+        && python -c "from paddlex.inference.pipelines.paddleocr_vl.doc_postprocess.models import download_official_bundle; download_official_bundle()"; \
     fi
 
 COPY --chown=paddleocr:paddleocr pipeline_config_vllm.yaml /home/paddleocr
