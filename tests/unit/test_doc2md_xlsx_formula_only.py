@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import posixpath
 from zipfile import ZipFile
 
 import pytest
@@ -43,7 +44,7 @@ def workbook_with_drawing_equation(tmp_path):
     rels = etree.fromstring(parts[rels_path])
     (relationship,) = rels
     drawing_path = relationship.get("Target").lstrip("/")
-    relationship.set("Target", "../" + drawing_path.removeprefix("xl/"))
+    relationship.set("Target", posixpath.relpath(drawing_path, "xl/worksheets"))
     parts[rels_path] = etree.tostring(rels)
     drawing = etree.fromstring(parts[drawing_path])
     (anchor,) = drawing
