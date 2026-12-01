@@ -407,6 +407,8 @@ To train the formula recognition model, you need to install additional Python an
 ```shell
 sudo apt-get update
 sudo apt-get install libmagickwand-dev
+# SLES/openSUSE
+sudo zypper install ImageMagick-devel
 pip install tokenizers==0.19.1 imagesize ftfy Wand
 ```
 

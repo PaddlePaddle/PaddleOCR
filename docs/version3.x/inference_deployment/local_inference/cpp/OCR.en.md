@@ -952,6 +952,8 @@ Install FreeType dependencies:
 ```bash
 sudo apt-get update
 sudo apt-get install libfreetype6-dev libharfbuzz-dev
+# SLES/openSUSE
+sudo zypper install freetype2-devel harfbuzz-devel
 ```
 
 Follow these steps to compile OpenCV with FreeType support:
