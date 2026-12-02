@@ -33,7 +33,7 @@ PP-DocLayoutV4 是 PaddleOCR-VL-1.8 的默认版面分析模型。它从页面�
 
 模型下载 [Paddle 静态推理包](https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayoutV4_infer.tar) · [Safetensors 权重](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors)
 
-安装 PaddleOCR 和 PaddlePaddle 后，可使用 V4 单独进行版面分析。 [PaddleOCR 安装指南](../installation.md) · [飞桨框架安装](../paddlepaddle_installation.md)
+使用 PaddleOCR CLI 单独运行 PP-DocLayoutV4。
 
 ~~~bash
 paddleocr layout_detection \

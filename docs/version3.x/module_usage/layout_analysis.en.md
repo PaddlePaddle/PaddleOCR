@@ -44,7 +44,7 @@ The model card reports about 52% lower per-page layout processing time than PP-D
 
 Model downloads [Paddle static inference model](https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayoutV4_infer.tar) · [Safetensors weights](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors)
 
-Install PaddleOCR and PaddlePaddle to run V4 for standalone layout analysis. [PaddleOCR installation](../installation.en.md) · [PaddlePaddle installation](../paddlepaddle_installation.en.md)
+Run PP-DocLayoutV4 as a standalone model with the PaddleOCR CLI.
 
 ~~~bash
 paddleocr layout_detection \
