@@ -70,10 +70,14 @@ English | [简体中文](./readme/README_cn.md) | [繁體中文](./readme/README
 
 [Hugging Face model card](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [Usage guide](docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md)
 
-### 🔥 2026.07.22: HPD-Parsing is now available
+<details>
+<summary><strong>🔥 2026.07.22: HPD-Parsing is now available</strong></summary>
+
 - **HPD-Parsing** is a lightweight vision-language model designed for high-throughput document parsing. It adopts a hierarchical parallel decoding paradigm and Progressive Multi-Token Prediction (P-MTP), achieving a peak throughput of 4,752 tokens/s on public benchmarks while maintaining competitive parsing accuracy.
 - HPD-Parsing supports both OpenAI-compatible serving and local inference through a customized vLLM runtime, making it suitable for document parsing scenarios with high demands on inference efficiency and deployment throughput.
 - See the [HPD-Parsing usage tutorial](https://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/HPD-Parsing.html) for environment setup, serving, and local inference instructions.
+
+</details>
 
 <details>
 <summary><strong>2026.06.11: Release of PaddleOCR 3.7.0</strong></summary>
