@@ -2362,8 +2362,8 @@ Below are the API reference and examples of multi-language service invocation:
 <tr>
 <td><code>fileType</code></td>
 <td><code>integer</code>|<code>null</code></td>
-<td>File type. <code>0</code> represents a PDF file, <code>1</code> represents an image file (including TIFF). If this property is not present in the request body, the file type will be inferred from the URL.</td>
-<td>No</td>
+<td>File type. <code>0</code> means PDF, and <code>1</code> means image (including TIFF). If omitted or set to <code>null</code>, the server infers the file type from the file URL.</td>
+<td>Required for Base64 input</td>
 </tr>
 <tr>
 <td><code>useDocOrientationClassify</code></td>
@@ -2499,20 +2499,20 @@ Below are the API reference and examples of multi-language service invocation:
 </tr>
 <tr>
 <td><code>minPixels</code></td>
-<td><code>number</code>|<code>null</code></td>
-<td>Please refer to the description of the <code>min_pixels</code> parameter in the <code>predict</code> method of the PaddleOCR-VL object.</td>
+<td><code>integer</code> | <code>null</code></td>
+<td>Minimum number of pixels in a VLM input image. Must be a positive integer and cannot exceed <code>maxPixels</code> when both are set.</td>
 <td>No</td>
 </tr>
 <tr>
 <td><code>maxPixels</code></td>
-<td><code>number</code>|<code>null</code></td>
-<td>Please refer to the description of the <code>max_pixels</code> parameter in the <code>predict</code> method of the PaddleOCR-VL object.</td>
+<td><code>integer</code> | <code>null</code></td>
+<td>Maximum number of pixels in a VLM input image. Must be a positive integer.</td>
 <td>No</td>
 </tr>
 <tr>
 <td><code>maxNewTokens</code></td>
-<td><code>number</code>|<code>null</code></td>
-<td>Please refer to the description of the <code>max_new_tokens</code> parameter in the <code>predict</code> method of the PaddleOCR-VL object.</td>
+<td><code>integer</code> | <code>null</code></td>
+<td>Maximum number of tokens the VLM generates for each recognition result. Must be a positive integer.</td>
 <td>No</td>
 </tr>
 <tr>
@@ -2548,19 +2548,19 @@ Below are the API reference and examples of multi-language service invocation:
 <tr>
 <td><code>restructurePages</code></td>
 <td><code>boolean</code></td>
-<td>Whether to restructure results across multiple pages. The default is <code>false</code>.</td>
+<td>Whether to restructure results across pages in this request. The default is <code>false</code>. When enabled, the response still contains one result per page. To combine the document into a single result, use <code>concatenatePages</code> with <code>POST /restructure-pages</code>.</td>
 <td>No</td>
 </tr>
 <tr>
 <td><code>mergeTables</code></td>
 <td><code>boolean</code></td>
-<td>Please refer to the description of the <code>merge_tables</code> parameter in the <code>restructure_pages</code> method of the PaddleOCR-VL object. Valid only when <code>restructurePages</code> is <code>true</code>.</td>
+<td>Whether to merge tables across pages. Defaults to <code>true</code> and applies only when <code>restructurePages</code> is <code>true</code>.</td>
 <td>No</td>
 </tr>
 <tr>
 <td><code>relevelTitles</code></td>
 <td><code>boolean</code></td>
-<td>Please refer to the description of the <code>relevel_titles</code> parameter in the <code>restructure_pages</code> method of the PaddleOCR-VL object. Valid only when <code>restructurePages</code> is <code>true</code>.</td>
+<td>Whether to rebuild the heading hierarchy. Defaults to <code>true</code> and applies only when <code>restructurePages</code> is <code>true</code>.</td>
 <td>No</td>
 </tr>
 <tr>
@@ -2611,16 +2611,17 @@ Below are the API reference and examples of multi-language service invocation:
 <tr>
 <td><code>layoutParsingResults</code></td>
 <td><code>array</code></td>
-<td>Layout parsing results. The array length is 1 (for image input) or the actual number of document pages processed (for PDF input). For PDF input, each element in the array represents the result of each actual page processed in the PDF file.</td>
+<td>Layout parsing results. A single image returns one result. A PDF or multi-page TIFF returns one result per processed page in input order.</td>
 </tr>
 <tr>
 <td><code>dataInfo</code></td>
 <td><code>object</code></td>
-<td>Input data information.</td>
+<td>Input metadata. A single image has <code>type: "image"</code>, <code>width</code>, and <code>height</code>. A PDF or multi-page TIFF has <code>type: "pdf"</code> or <code>type: "tiff"</code>, the processed page count in <code>numPages</code>, and a <code>pages</code> array with the <code>width</code> and <code>height</code> of each page. Dimensions are in pixels.</td>
 </tr>
 </tbody>
 </table>
-<p>Image and other binary file fields in the element schema below (e.g. <code>outputImages</code>, <code>inputImage</code>, <code>markdown.images</code>, <code>exports</code>) are returned inline as Base64 strings by default; when the server is configured to return URLs, those values become pre-signed URLs while the field types remain unchanged. See the "Returning Binary Content as URLs" section of the <a href="../inference_deployment/serving/serving.en.md">Serving Deployment Guide</a> for configuration.</p>
+<p><code>Serving.extra.max_num_input_imgs</code> controls the page limit for PDF and multi-page TIFF. If omitted, the server processes up to the first 10 pages. The supplied Docker Compose configuration uses <code>null</code> to process every page.</p>
+<p>Images in <code>outputImages</code> and <code>markdown.images</code>, <code>inputImage</code>, and <code>exports.docx.content</code> are returned as Base64 strings by default. In URL-return mode, these strings are pre-signed URLs. See the "Returning Binary Content as URLs" section of the <a href="../inference_deployment/serving/serving.en.md">Serving Deployment Guide</a> for configuration.</p>
 <p>Each element in <code>layoutParsingResults</code> is an <code>object</code> with the following attributes:</p>
 <table>
 <thead>
@@ -2654,7 +2655,7 @@ Below are the API reference and examples of multi-language service invocation:
 <tr>
 <td><code>exports</code></td>
 <td><code>object</code> | <code>null</code></td>
-<td>Optional additional exports. Present only when <code>outputFormats</code> is set. Example: <code>{"docx": {"content": "..."}}</code>, where <code>content</code> is the Base64-encoded file content by default, or a pre-signed URL when URL-return mode is enabled.</td>
+<td>With <code>"outputFormats": ["docx"]</code>, each page returns <code>{"docx": {"fileName": "page.docx", "content": "..."}}</code>. <code>fileName</code> is generated by the server, and <code>content</code> contains the Base64-encoded file or a pre-signed URL.</td>
 </tr>
 </tbody>
 </table>
@@ -2683,8 +2684,9 @@ Below are the API reference and examples of multi-language service invocation:
 <ul>
   <li><b><code>restructurePages</code></b></li>
 </ul>
-<p>Restructure results across multiple pages.</p>
+<p>Restructure existing page results. To use the two-step workflow, call <code>POST /layout-parsing</code> with <code>restructurePages</code> at its default of <code>false</code>, then pass the results in the original page order.</p>
 <p><code>POST /restructure-pages</code></p>
+<p>In VL-1.8, either workflow attempts document post-processing when the document has at least two pages and both <code>mergeTables</code> and <code>relevelTitles</code> are <code>true</code>. The server's <code>use_doc_postprocess</code> pipeline setting defaults to <code>null</code>, with a fallback to basic restructuring when the models are unavailable. Set it to <code>true</code> to require the post-processing models, or <code>false</code> to use basic restructuring.</p>
 
 <ul>
   <li>The request body has the following properties:</li>
@@ -2703,25 +2705,25 @@ Below are the API reference and examples of multi-language service invocation:
     <tr>
       <td><code>pages</code></td>
       <td><code>array</code></td>
-      <td>An array of pages.</td>
+      <td>Page results from the same document, in the original page order.</td>
       <td>Yes</td>
     </tr>
     <tr>
     <td><code>mergeTables</code></td>
     <td><code>boolean</code></td>
-    <td>Please refer to the description of the <code>merge_tables</code> parameter in the <code>restructure_pages</code> method of the PaddleOCR-VL object.</td>
+    <td>Whether to merge tables across pages. The default is <code>true</code>.</td>
     <td>No</td>
     </tr>
     <tr>
     <td><code>relevelTitles</code></td>
     <td><code>boolean</code></td>
-    <td>Please refer to the description of the <code>relevel_titles</code> parameter in the <code>restructure_pages</code> method of the PaddleOCR-VL object.</td>
+    <td>Whether to rebuild the heading hierarchy. The default is <code>true</code>.</td>
     <td>No</td>
     </tr>
     <tr>
     <td><code>concatenatePages</code></td>
     <td><code>boolean</code></td>
-    <td>Please refer to the description of the <code>concatenate_pages</code> parameter in the <code>restructure_pages</code> method of the PaddleOCR-VL object.</td>
+    <td>Defaults to <code>false</code>, with one result per page. Set to <code>true</code> to return a single result with the combined Markdown for the document.</td>
     <td>No</td>
     </tr>
     <tr>
@@ -2739,13 +2741,13 @@ Below are the API reference and examples of multi-language service invocation:
     <tr>
     <td><code>returnMarkdownImages</code></td>
     <td><code>boolean</code></td>
-    <td>Whether to return the images referenced in the Markdown. Default <code>true</code>; when set to <code>false</code>, <code>markdown.images</code> is <code>null</code> or omitted and the server skips image encoding / URL upload.</td>
+    <td>Whether to return Markdown images supplied in <code>markdownImages</code>. Defaults to <code>true</code>. If set to <code>false</code>, <code>markdown.images</code> is <code>null</code> or omitted.</td>
     <td>No</td>
     </tr>
     <tr>
     <td><code>outputFormats</code></td>
     <td><code>array</code> | <code>null</code></td>
-    <td>Optional extra export formats; same meaning as <code>outputFormats</code> on <code>infer</code>. Only <code>"docx"</code> is supported.</td>
+    <td>Extra export formats. Currently supports <code>["docx"]</code>. With <code>concatenatePages</code> set to <code>false</code>, each page gets its own DOCX. Set it to <code>true</code> to export the entire document as one DOCX.</td>
     <td>No</td>
     </tr>
   </tbody>
@@ -2769,7 +2771,7 @@ Below are the API reference and examples of multi-language service invocation:
 <tr>
 <td><code>markdownImages</code></td>
 <td><code>object</code>|<code>null</code></td>
-<td>The <code>images</code> property of the <code>markdown</code> object returned by the <code>infer</code> operation.</td>
+<td>Optional. Pass the corresponding page's <code>markdown.images</code> from the previous request. To return images in the restructured result or embed them in the DOCX, keep <code>returnMarkdownImages: true</code> in the initial parsing request and pass this map back.</td>
 </tr>
 </tbody>
 </table>
@@ -2790,7 +2792,7 @@ Below are the API reference and examples of multi-language service invocation:
     <tr>
       <td><code>layoutParsingResults</code></td>
       <td><code>array</code></td>
-      <td>The restructured layout parsing results. For the fields that every element contains, please refer to the description of the result returned by the <code>infer</code> operation (excluding visualization result images and intermediate images).</td>
+      <td>Restructured layout parsing results. Each item includes <code>prunedResult</code>, <code>markdown</code>, and optional <code>exports</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -2799,58 +2801,48 @@ Below are the API reference and examples of multi-language service invocation:
 <details>
 <summary>Python</summary>
 
+<p>This example parses and restructures a local multi-page PDF in two requests, then saves the combined Markdown and DOCX. It uses the default Base64 response format.</p>
 <pre><code class="language-python">
 import base64
+from pathlib import Path
+
 import requests
-import pathlib
 
 BASE_URL = "http://localhost:8080"
+pdf_data = base64.b64encode(Path("demo.pdf").read_bytes()).decode("ascii")
 
-image_path = "./demo.jpg"
+response = requests.post(
+    BASE_URL + "/layout-parsing",
+    json={"file": pdf_data, "fileType": 0, "visualize": False},
+)
+response.raise_for_status()
+page_results = response.json()["result"]["layoutParsingResults"]
+pages = [
+    {
+        "prunedResult": page["prunedResult"],
+        "markdownImages": page["markdown"].get("images"),
+    }
+    for page in page_results
+]
 
-# Encode the local image in Base64
-with open(image_path, "rb") as file:
-    image_bytes = file.read()
-    image_data = base64.b64encode(image_bytes).decode("ascii")
-
-payload = {
-    "file": image_data, # Base64-encoded file content or file URL
-    "fileType": 1, # File type, 1 indicates an image file
-}
-
-response = requests.post(BASE_URL + "/layout-parsing", json=payload)
-assert response.status_code == 200, (response.status_code, response.text)
-
-result = response.json()["result"]
-pages = []
-for i, res in enumerate(result["layoutParsingResults"]):
-    pages.append({"prunedResult": res["prunedResult"], "markdownImages": res["markdown"].get("images")})
-    for img_name, img in res["outputImages"].items():
-        img_path = f"{img_name}_{i}.jpg"
-        pathlib.Path(img_path).parent.mkdir(exist_ok=True)
-        with open(img_path, "wb") as f:
-            f.write(base64.b64decode(img))
-        print(f"Output image saved at {img_path}")
-
-payload = {
-    "pages": pages,
-    "concatenatePages": True,
-}
-
-response = requests.post(BASE_URL + "/restructure-pages", json=payload)
-assert response.status_code == 200, (response.status_code, response.text)
-
-result = response.json()["result"]
-res = result["layoutParsingResults"][0]
-print(res["prunedResult"])
-md_dir = pathlib.Path("markdown")
+response = requests.post(
+    BASE_URL + "/restructure-pages",
+    json={"pages": pages, "concatenatePages": True, "outputFormats": ["docx"]},
+)
+response.raise_for_status()
+result = response.json()["result"]["layoutParsingResults"][0]
+markdown = result["markdown"]
+md_dir = Path("markdown")
 md_dir.mkdir(exist_ok=True)
-(md_dir / "doc.md").write_text(res["markdown"]["text"])
-for img_path, img in res["markdown"]["images"].items():
+(md_dir / "doc.md").write_text(markdown["text"], encoding="utf-8")
+for img_path, img in (markdown.get("images") or {}).items():
     img_path = md_dir / img_path
     img_path.parent.mkdir(parents=True, exist_ok=True)
     img_path.write_bytes(base64.b64decode(img))
 print(f"Markdown document saved at {md_dir / 'doc.md'}")
+
+docx = result["exports"]["docx"]
+(md_dir / "doc.docx").write_bytes(base64.b64decode(docx["content"]))
 </code></pre></details>
 
 <details><summary>C++</summary>

@@ -2128,8 +2128,8 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <tr>
 <td><code>fileType</code></td>
 <td><code>integer</code>｜<code>null</code></td>
-<td>文件类型。<code>0</code> 表示 PDF 文件，<code>1</code> 表示图像文件（含 TIFF）。若请求体无此属性，则将根据URL推断文件类型。</td>
-<td>否</td>
+<td>文件类型。<code>0</code> 表示 PDF，<code>1</code> 表示图像（含 TIFF）。省略或传 <code>null</code> 时，服务端从文件 URL 推断类型。</td>
+<td>Base64 输入时必填</td>
 </tr>
 <tr>
 <td><code>useDocOrientationClassify</code></td>
@@ -2265,20 +2265,20 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 </tr>
 <tr>
 <td><code>minPixels</code></td>
-<td><code>number</code> | <code>null</code></td>
-<td>请参阅PaddleOCR-VL对象中 <code>predict</code> 方法的 <code>min_pixels</code> 参数相关说明。</td>
+<td><code>integer</code> | <code>null</code></td>
+<td>VLM 输入图像的最小像素数。须为正整数，同时指定 <code>maxPixels</code> 时须小于或等于该值。</td>
 <td>否</td>
 </tr>
 <tr>
 <td><code>maxPixels</code></td>
-<td><code>number</code> | <code>null</code></td>
-<td>请参阅PaddleOCR-VL对象中 <code>predict</code> 方法的 <code>max_pixels</code> 参数相关说明。</td>
+<td><code>integer</code> | <code>null</code></td>
+<td>VLM 输入图像的最大像素数。须为正整数。</td>
 <td>否</td>
 </tr>
 <tr>
 <td><code>maxNewTokens</code></td>
-<td><code>number</code> | <code>null</code></td>
-<td>请参阅PaddleOCR-VL对象中 <code>predict</code> 方法的 <code>max_new_tokens</code> 参数相关说明。</td>
+<td><code>integer</code> | <code>null</code></td>
+<td>VLM 每次识别最多生成的 token 数。须为正整数。</td>
 <td>否</td>
 </tr>
 <tr>
@@ -2314,19 +2314,19 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <tr>
 <td><code>restructurePages</code></td>
 <td><code>boolean</code></td>
-<td>是否重构多页结果。默认为 <code>false</code>。</td>
+<td>是否在本次请求中重组多页结果。默认为 <code>false</code>。开启后仍逐页返回结果。要将整份文档的结果拼接为一项，请在 <code>POST /restructure-pages</code> 中设置 <code>concatenatePages</code>。</td>
 <td>否</td>
 </tr>
 <tr>
 <td><code>mergeTables</code></td>
 <td><code>boolean</code></td>
-<td>请参阅PaddleOCR-VL对象中 <code>restructure_pages</code> 方法的 <code>merge_tables</code> 参数相关说明。仅当<code>restructurePages</code>为<code>true</code>时生效。</td>
+<td>是否合并跨页表格，默认为 <code>true</code>。仅当 <code>restructurePages</code> 为 <code>true</code> 时生效。</td>
 <td>否</td>
 </tr>
 <tr>
 <td><code>relevelTitles</code></td>
 <td><code>boolean</code></td>
-<td>请参阅PaddleOCR-VL对象中 <code>restructure_pages</code> 方法的 <code>relevel_titles</code> 参数相关说明。仅当<code>restructurePages</code>为<code>true</code>时生效。</td>
+<td>是否重建标题层级，默认为 <code>true</code>。仅当 <code>restructurePages</code> 为 <code>true</code> 时生效。</td>
 <td>否</td>
 </tr>
 <tr>
@@ -2381,16 +2381,17 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <tr>
 <td><code>layoutParsingResults</code></td>
 <td><code>array</code></td>
-<td>版面解析结果。数组长度为1（对于图像输入）或实际处理的文档页数（对于PDF输入）。对于PDF输入，数组中的每个元素依次表示PDF文件中实际处理的每一页的结果。</td>
+<td>版面解析结果。单张图像返回一项。PDF 和多页 TIFF 按输入顺序为实际处理的每页返回一项。</td>
 </tr>
 <tr>
 <td><code>dataInfo</code></td>
 <td><code>object</code></td>
-<td>输入数据信息。</td>
+<td>输入数据信息。单张图像的 <code>type</code> 为 <code>"image"</code>，并返回 <code>width</code> 和 <code>height</code>。PDF 和多页 TIFF 的 <code>type</code> 分别为 <code>"pdf"</code> 和 <code>"tiff"</code>，并返回已处理页数 <code>numPages</code> 和 <code>pages</code> 数组，其中每项含一页的 <code>width</code> 和 <code>height</code>。尺寸单位为像素。</td>
 </tr>
 </tbody>
 </table>
-<p>下表中涉及图像等二进制文件的字段（如 <code>outputImages</code>、<code>inputImage</code>、<code>markdown.images</code>、<code>exports</code>）默认以 Base64 字符串内联返回；当服务端开启 URL 返回模式时，相应字段的值变为预签名 URL，字段类型保持不变。配置方式参见 <a href="../inference_deployment/serving/serving.md">服务化部署</a>「以 URL 形式返回二进制内容」一节。</p>
+<p>PDF 和多页 TIFF 的页数上限由 <code>Serving.extra.max_num_input_imgs</code> 控制。省略此配置时，最多处理前 10 页。本文 Docker Compose 随附配置使用 <code>null</code>，处理全部页面。</p>
+<p><code>outputImages</code> 和 <code>markdown.images</code> 中的图片、<code>inputImage</code> 和 <code>exports.docx.content</code> 默认以 Base64 字符串返回。开启 URL 返回模式后，这些字符串为预签名 URL。配置方式参见 <a href="../inference_deployment/serving/serving.md">服务化部署</a>「以 URL 形式返回二进制内容」一节。</p>
 <p><code>layoutParsingResults</code>中的每个元素为一个<code>object</code>，具有如下属性：</p>
 <table>
 <thead>
@@ -2424,7 +2425,7 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <tr>
 <td><code>exports</code></td>
 <td><code>object</code> | <code>null</code></td>
-<td>可选的附加导出结果。仅当请求体中包含 <code>outputFormats</code> 且列出相应格式时出现。例如 <code>{"docx": {"content": "..."}}</code>，其中 <code>content</code> 默认为文件内容的 Base64 编码；启用 URL 返回模式时为预签名 URL。</td>
+<td>请求 <code>"outputFormats": ["docx"]</code> 时，每页返回 <code>{"docx": {"fileName": "page.docx", "content": "..."}}</code>。<code>fileName</code> 为服务端生成的文件名，<code>content</code> 为 Base64 编码的文件内容或预签名 URL。</td>
 </tr>
 </tbody>
 </table>
@@ -2453,8 +2454,9 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <ul>
 <li><b><code>restructurePages</code></b></li>
 </ul>
-<p>重构多页结果。</p>
+<p>重组已有的逐页解析结果。两步调用时，先调用 <code>POST /layout-parsing</code>，保留 <code>restructurePages</code> 的默认值 <code>false</code>，再按原文档页序传入解析结果。</p>
 <p><code>POST /restructure-pages</code></p>
+<p>对于 VL-1.8，两种调用方式都在文档至少有两页且 <code>mergeTables</code> 和 <code>relevelTitles</code> 均为 <code>true</code> 时尝试启用文档后处理。服务端产线配置的 <code>use_doc_postprocess</code> 默认为 <code>null</code>，模型不可用时回退到基础重组。设为 <code>true</code> 时要求后处理模型可用，设为 <code>false</code> 时使用基础重组。</p>
 <ul>
 <li>请求体的属性如下：</li>
 </ul>
@@ -2471,26 +2473,25 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <tr>
 <td><code>pages</code></td>
 <td><code>array</code></td>
-<td>页面数组。
-</td>
+<td>同一文档的页面结果，按原页序排列。</td>
 <td>是</td>
 </tr>
 <tr>
 <td><code>mergeTables</code></td>
 <td><code>boolean</code></td>
-<td>请参阅PaddleOCR-VL对象中 <code>restructure_pages</code> 方法的 <code>merge_tables</code> 参数相关说明。</td>
+<td>是否合并跨页表格，默认为 <code>true</code>。</td>
 <td>否</td>
 </tr>
 <tr>
 <td><code>relevelTitles</code></td>
 <td><code>boolean</code></td>
-<td>请参阅PaddleOCR-VL对象中 <code>restructure_pages</code> 方法的 <code>relevel_titles</code> 参数相关说明。</td>
+<td>是否重建标题层级，默认为 <code>true</code>。</td>
 <td>否</td>
 </tr>
 <tr>
 <td><code>concatenatePages</code></td>
 <td><code>boolean</code></td>
-<td>请参阅PaddleOCR-VL对象中 <code>restructure_pages</code> 方法的 <code>concatenate_pages</code> 参数相关说明。</td>
+<td>默认为 <code>false</code>，逐页返回重组结果。设为 <code>true</code> 时，整份文档返回一项，可从该项获取合并后的 Markdown。</td>
 <td>否</td>
 </tr>
 <tr>
@@ -2508,13 +2509,13 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <tr>
 <td><code>returnMarkdownImages</code></td>
 <td><code>boolean</code></td>
-<td>是否在响应中返回 Markdown 中引用的图片。默认为 <code>true</code>；设为 <code>false</code> 时 <code>markdown.images</code> 为 <code>null</code> 或不出现，且服务端跳过图片编码 / URL 上传。</td>
+<td>是否在响应中返回由 <code>markdownImages</code> 提供的 Markdown 图片。默认为 <code>true</code>，设为 <code>false</code> 时 <code>markdown.images</code> 为 <code>null</code> 或省略。</td>
 <td>否</td>
 </tr>
 <tr>
 <td><code>outputFormats</code></td>
 <td><code>array</code> | <code>null</code></td>
-<td>可选。附加导出格式，含义与 <code>infer</code> 中的 <code>outputFormats</code> 相同。当前仅支持 <code>"docx"</code>。</td>
+<td>附加导出格式，目前支持 <code>["docx"]</code>。<code>concatenatePages</code> 为 <code>false</code> 时每页返回一个 DOCX，设为 <code>true</code> 时整份文档返回一个 DOCX。</td>
 <td>否</td>
 </tr>
 </tbody>
@@ -2537,7 +2538,7 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <tr>
 <td><code>markdownImages</code></td>
 <td><code>object</code>|<code>null</code></td>
-<td>对应<code>infer</code>操作返回的<code>markdown</code>对象的<code>images</code>属性。</td>
+<td>可选。传入上一请求对应页面的 <code>markdown.images</code>。需要在重组结果中返回图片或在 DOCX 中嵌入图片时，请在首次解析时保留 <code>returnMarkdownImages: true</code> 并传回该映射。</td>
 </tr>
 </tbody>
 </table>
@@ -2556,7 +2557,7 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <tr>
 <td><code>layoutParsingResults</code></td>
 <td><code>array</code></td>
-<td>重构后的版面解析结果。其中每个元素包含的字段请参见对 <code>infer</code> 操作返回结果的说明（不含可视化结果图和中间图像）。</td>
+<td>重组后的版面解析结果。每项包含 <code>prunedResult</code>、<code>markdown</code> 和可选的 <code>exports</code>。</td>
 </tr>
 </tbody>
 </table>
@@ -2565,58 +2566,48 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <details>
 <summary>Python</summary>
 
+<p>使用本地多页 PDF 演示解析和重组两步调用，保存合并后的 Markdown 和 DOCX。示例使用默认的 Base64 响应。</p>
 <pre><code class="language-python">
 import base64
+from pathlib import Path
+
 import requests
-import pathlib
 
 BASE_URL = "http://localhost:8080"
+pdf_data = base64.b64encode(Path("demo.pdf").read_bytes()).decode("ascii")
 
-image_path = "./demo.jpg"
+response = requests.post(
+    BASE_URL + "/layout-parsing",
+    json={"file": pdf_data, "fileType": 0, "visualize": False},
+)
+response.raise_for_status()
+page_results = response.json()["result"]["layoutParsingResults"]
+pages = [
+    {
+        "prunedResult": page["prunedResult"],
+        "markdownImages": page["markdown"].get("images"),
+    }
+    for page in page_results
+]
 
-# 对本地图像进行Base64编码
-with open(image_path, "rb") as file:
-    image_bytes = file.read()
-    image_data = base64.b64encode(image_bytes).decode("ascii")
-
-payload = {
-    "file": image_data, # Base64编码的文件内容或者文件URL
-    "fileType": 1, # 文件类型，1表示图像文件
-}
-
-response = requests.post(BASE_URL + "/layout-parsing", json=payload)
-assert response.status_code == 200, (response.status_code, response.text)
-
-result = response.json()["result"]
-pages = []
-for i, res in enumerate(result["layoutParsingResults"]):
-    pages.append({"prunedResult": res["prunedResult"], "markdownImages": res["markdown"].get("images")})
-    for img_name, img in res["outputImages"].items():
-        img_path = f"{img_name}_{i}.jpg"
-        pathlib.Path(img_path).parent.mkdir(exist_ok=True)
-        with open(img_path, "wb") as f:
-            f.write(base64.b64decode(img))
-        print(f"Output image saved at {img_path}")
-
-payload = {
-    "pages": pages,
-    "concatenatePages": True,
-}
-
-response = requests.post(BASE_URL + "/restructure-pages", json=payload)
-assert response.status_code == 200, (response.status_code, response.text)
-
-result = response.json()["result"]
-res = result["layoutParsingResults"][0]
-print(res["prunedResult"])
-md_dir = pathlib.Path("markdown")
+response = requests.post(
+    BASE_URL + "/restructure-pages",
+    json={"pages": pages, "concatenatePages": True, "outputFormats": ["docx"]},
+)
+response.raise_for_status()
+result = response.json()["result"]["layoutParsingResults"][0]
+markdown = result["markdown"]
+md_dir = Path("markdown")
 md_dir.mkdir(exist_ok=True)
-(md_dir / "doc.md").write_text(res["markdown"]["text"])
-for img_path, img in res["markdown"]["images"].items():
+(md_dir / "doc.md").write_text(markdown["text"], encoding="utf-8")
+for img_path, img in (markdown.get("images") or {}).items():
     img_path = md_dir / img_path
     img_path.parent.mkdir(parents=True, exist_ok=True)
     img_path.write_bytes(base64.b64decode(img))
 print(f"Markdown document saved at {md_dir / 'doc.md'}")
+
+docx = result["exports"]["docx"]
+(md_dir / "doc.docx").write_bytes(base64.b64decode(docx["content"]))
 </code></pre></details>
 
 <details><summary>C++</summary>

@@ -11,7 +11,39 @@ comments: true
 
 ## 二、支持模型列表
 
-该模块目前仅支持 PP-DocLayoutV2 一个模型。模型结构上，PP-DocLayoutV2 是在版面检测模型 [PP-DocLayout_plus-L](./layout_detection.md)（基于 RT-DETR-L 模型） 的基础上级联一个含 6 层 Transformer 层的轻量级指针网络（Pointer network）组成，原先 PP-DocLayout_plus-L 部分继续用于版面检测，识别文档图像中的不同元素（如文字、图表、图像、公式、段落、摘要、参考文献等），将其归类为预定义的类别并确定这些区域在文档中的位置。检测到的边界框和类别标签作为后续的指针网络的输入来对版面元素进行排序从而得到正确的阅读顺序。
+PaddleOCR 3.8 支持 PP-DocLayoutV4、PP-DocLayoutV3 和 PP-DocLayoutV2。
+
+### PP-DocLayoutV4
+
+PP-DocLayoutV4 是 PaddleOCR-VL-1.8 的默认版面分析模型。它从页面图像出发，在一次前向计算中预测版面元素类别、四边形边界和阅读顺序，并估计页面形变参数。
+
+模型基于 RT-DETR，使用 HGNetV2 提取多尺度特征，由混合编码器（AIFI 和 FPN/PAN）融合。各 Transformer 解码层分别预测元素类别与四边形。形变分支使用编码器特征估计整页几何参数。
+
+<div align="center">
+<img src="https://cdn-uploads.huggingface.co/production/uploads/684ad4f6eb7d8ee8f6a92a3a/wrLCqIniwGMLoq1nObmAo.png" alt="PP-DocLayoutV4 的特征提取、版面检测、阅读顺序预测和形变估计分支" width="800" loading="lazy" />
+</div>
+
+- **四边形定位**。模型直接回归区域中心和四个角点的偏移，用四边形贴合扫描或拍摄页面中的倾斜区域。
+- **D²RO 阅读顺序预测**。模型同时预测相邻元素的接续关系和全页元素的先后关系。解码时用局部关系保持多栏内容的阅读连续性，用全局关系确定各段内容的顺序。
+- **页面形变估计**。模型预测页面旋转、剪切以及水平和垂直透视系数。PaddleOCR-VL-1.8 可以用这些参数在识别前矫正裁图。该功能默认关闭，可在产线上设置 <code>use_layout_deform=True</code> 启用。
+
+训练分两个阶段。第一阶段训练版面定位和阅读顺序，第二阶段冻结这些部分，用合成形变页面单独训练形变分支。
+
+模型卡在同一张 A100 上测得，PP-DocLayoutV4 的单页版面处理耗时比 V3 降低约 52%。文档解析的端到端评测还包含识别模型权重的更新。 [Hugging Face 模型卡](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4) · [PaddleOCR-VL-1.8 指南](../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)
+
+模型下载 [Paddle 静态推理包](https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayoutV4_infer.tar) · [Safetensors 权重](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors)
+
+安装 PaddleOCR 和 PaddlePaddle 后，可使用 V4 单独进行版面分析。 [PaddleOCR 安装指南](../installation.md) · [飞桨框架安装](../paddlepaddle_installation.md)
+
+~~~bash
+paddleocr layout_detection \
+    -i https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg \
+    --model_name PP-DocLayoutV4
+~~~
+
+### PP-DocLayoutV2
+
+PP-DocLayoutV2 是在版面检测模型 [PP-DocLayout_plus-L](./layout_detection.md)（基于 RT-DETR-L 模型） 的基础上级联一个含 6 层 Transformer 层的轻量级指针网络（Pointer network）组成，原先 PP-DocLayout_plus-L 部分继续用于版面检测，识别文档图像中的不同元素（如文字、图表、图像、公式、段落、摘要、参考文献等），将其归类为预定义的类别并确定这些区域在文档中的位置。检测到的边界框和类别标签作为后续的指针网络的输入来对版面元素进行排序从而得到正确的阅读顺序。
 
 <div align="center">
 <img src="https://raw.githubusercontent.com/cuicheng01/PaddleX_doc_images/refs/heads/main/images/paddleocr_vl/methods/PP-DocLayoutV2.png" width="600"/>
