@@ -23,7 +23,7 @@ PaddleOCR自发布以来凭借学术前沿算法和产业落地实践，受到�
 
 **2026 年 6 月 11 日，PaddleOCR 发布 PP-OCRv6，作为 PP-OCR 系列的最新版本。** PP-OCRv6 基于全新设计的 PPLCNetV4 统一骨干网络，提供 tiny/small/medium 三档模型（1.5M~34.5M 参数）。在精度方面，medium 档相比 PP-OCRv5_server 识别精度提升 5.1%、检测精度提升 4.6%，以仅 34.5M 参数的规模超越 Qwen3-VL-235B、GPT-5.5 等大型视觉语言模型。在多语种方面，单一模型统一支持中文、英文、日文及 46 种拉丁语系共 50 种语言，无需为不同语种切换模型。在场景覆盖方面，PP-OCRv6 大幅提升了数码管、点阵字符、轮胎印字、工业字符等传统 VLM 难以覆盖的专业场景识别能力。在速度方面，PP-OCRv6_medium 在 Intel Xeon CPU OpenVINO 下相比 PP-OCRv5_server 加速 5.2×（1.40s vs 7.30s），tiny 档在纯前端浏览器环境的极低算力下，直接轰出了单图 97ms 的惊人成绩。
 
-**2026 年 12 月 3 日，PaddleOCR 发布了 PaddleOCR-VL-1.8。** 作为 PaddleOCR 3.8.0 的默认文档解析产线，PaddleOCR-VL-1.8 在 OmniDocBench v1.6 上取得 97.44% 的综合得分，并提升了生僻字和少数民族文字的识别能力。产线采用 PP-DocLayoutV4，支持版面形变矫正和多页后处理。部署镜像和 SDK 见 [PaddleOCR-VL-1.8 指南](version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)。
+**2026 年 12 月 3 日，PaddleOCR 发布了 PaddleOCR-VL-1.8，作为 PaddleOCR-VL 系列的最新版本。** PaddleOCR-VL-1.8 搭载全新 PP-DocLayoutV4，支持原生四点框定位与更精准的阅读顺序，并可在单次前向中同步输出几何形变参数，实现“零额外开销”自动矫正。在精度方面，OmniDocBench v1.6 达 97.44%，Real5/Wild-OmniDocBench 均列第一，MDPBench 达 91.02%（全球首个突破 90%），生僻字精度亦由 47.92% 跃升至 98.91%。在多语种方面，首次支持 8 种中国少数民族文字，平均精度达 86.8%，是全球首个原生支持传统蒙古文与凉山规范彝文的通用 OCR 及多模态模型。
 
 您可以在 [PaddleOCR官网](https://www.paddleocr.com) 在线使用或者调用该模型的API。
 
