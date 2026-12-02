@@ -38,6 +38,8 @@ PaddleOCR、PaddleX 和飞桨框架的版本存在如下对应关系：
 | `3.6.x` | `>= 3.6.0, < 3.7.0` | `>= 3.0.0` |
 | `3.7.x` | `>= 3.7.0, < 3.8.0` | `>= 3.0.0` |
 
+表中列出的是飞桨框架的通用最低版本要求。在 macOS arm64 上使用 CPU 对 `PP-OCRv6_medium_rec`（PaddleOCR 3.7.0 的 `TextRecognition` 默认模型）执行推理时，请使用飞桨 3.1.0 或更高版本。飞桨 3.0.0 加载该模型时会报错 `Type of attribute: strides is not right`。
+
 ## 2. PaddleOCR 产线与 PaddleX 产线注册名的对应关系
 
 | PaddleOCR 产线 | PaddleX 产线注册名 |

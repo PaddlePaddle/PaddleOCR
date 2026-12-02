@@ -38,6 +38,8 @@ The version correspondence between PaddleOCR, PaddleX, and the PaddlePaddle fram
 | `3.6.x` | `>= 3.6.0, < 3.7.0` | `>= 3.0.0` |
 | `3.7.x` | `>= 3.7.0, < 3.8.0` | `>= 3.0.0` |
 
+The table lists the general framework minimum. On macOS arm64, use PaddlePaddle 3.1.0 or later for CPU inference with `PP-OCRv6_medium_rec` (the default `TextRecognition` model in PaddleOCR 3.7.0). PaddlePaddle 3.0.0 fails to load this model with the error `Type of attribute: strides is not right`.
+
 ## 2. Correspondence Between PaddleOCR Pipelines and PaddleX Pipeline Registration Names
 
 | PaddleOCR Pipeline | PaddleX Pipeline Registration Name |

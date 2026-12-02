@@ -50,6 +50,8 @@ The general OCR pipeline and the document image preprocessing pipeline require n
 
 PaddleOCR 3.5 uses a unified inference-engine configuration and can use backends such as PaddlePaddle and Transformers. To actually run model inference, install your chosen inference engine by following [Inference Engine and Configuration](./inference_deployment/local_inference/inference_engine.en.md).
 
+For PaddlePaddle CPU inference with `PP-OCRv6_medium_rec` on macOS arm64, see the [model-specific PaddlePaddle version requirement](./paddleocr_and_paddlex.en.md#1-differences-and-connections-between-paddleocr-and-paddlex).
+
 ## 2. Install training and export dependencies
 
 To train models or export models, install the training-related dependencies separately. This path is a different installation dimension from the `paddleocr` package and optional groups in Section 1; both can coexist in one environment without mandatory isolation. Training and export depend on the PaddlePaddle framework. First install PaddlePaddle by following [PaddlePaddle Framework Installation](./paddlepaddle_installation.en.md). If another inference engine (such as Transformers) is already installed in the environment, you may encounter dependency conflicts; installing in a clean environment is recommended.
