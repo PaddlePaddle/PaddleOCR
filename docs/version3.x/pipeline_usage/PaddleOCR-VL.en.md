@@ -13,6 +13,8 @@ On January 29, 2026, we released PaddleOCR-VL-1.5. PaddleOCR-VL-1.5 not only sig
 
 **On May 28, 2026, we released PaddleOCR-VL-1.6. With an accuracy of 96.3%, PaddleOCR-VL-1.6 once again set a new benchmark on OmniDocBench v1.6, while also achieving new state-of-the-art (SOTA) results on OmniDocBench v1.5 and Real5-OmniDocBench. It delivers industry-leading performance in text, formula, and table recognition across both open-source and proprietary solutions. In addition, the model shows substantial improvements in ancient document and rare character recognition, as well as significantly enhanced capabilities in multiple scenarios such as seal recognition, spotting, and chart understanding. The model architecture remains fully consistent with PaddleOCR-VL-1.5, enabling seamless migration at zero cost.**
 
+PaddleOCR 3.8.0 uses PaddleOCR-VL-1.8 and PP-DocLayoutV4 by default. The [PaddleOCR-VL-1.8 guide](../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md) covers migration, the 3.8 images, and multi-page post-processing.
+
 PaddleOCR-VL consists of two core stages: layout analysis and VLM-based recognition. The simplified workflow is illustrated as follows:
 
 <img src="https://raw.githubusercontent.com/cuicheng01/PaddleX_doc_images/5f2c42665e6a97d5726fe553241acd79361159a0/images/paddleocr_vl_1_5/process_step_EN.png"/>
