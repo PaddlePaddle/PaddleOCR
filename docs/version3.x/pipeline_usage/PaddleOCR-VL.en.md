@@ -2384,6 +2384,36 @@ Below are the API reference and examples of multi-language service invocation:
 <td>No</td>
 </tr>
 <tr>
+<td><code>useLayoutDeform</code></td>
+<td><code>boolean</code> | <code>null</code></td>
+<td>Rectifies cropped regions before VLM recognition. Requires layout detection and a model that predicts page deformation, such as PP-DocLayoutV4. Disabled by default in VL-1.8.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>layoutDeformConfThresh</code></td>
+<td><code>number</code> | <code>null</code></td>
+<td>Minimum page orientation confidence required to apply correction. The VL-1.8 default is <code>0.9</code>.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>layoutDeformMinRoll</code></td>
+<td><code>number</code> | <code>null</code></td>
+<td>Minimum residual roll that triggers full correction, in degrees. The VL-1.8 default is <code>2.0</code>.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>layoutDeformMinShear</code></td>
+<td><code>number</code> | <code>null</code></td>
+<td>Minimum shear that triggers full correction, in degrees. The VL-1.8 default is <code>2.0</code>.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>layoutDeformMinKeystone</code></td>
+<td><code>number</code> | <code>null</code></td>
+<td>Minimum keystone distortion angle that triggers full correction, in degrees. The VL-1.8 default is <code>2.0</code>.</td>
+<td>No</td>
+</tr>
+<tr>
 <td><code>useChartRecognition</code></td>
 <td><code>boolean</code>|<code>null</code></td>
 <td>Please refer to the description of the <code>use_chart_recognition</code> parameter in the <code>predict</code> method of the PaddleOCR-VL object.</td>
@@ -2429,6 +2459,12 @@ Below are the API reference and examples of multi-language service invocation:
 <td><code>layoutShapeMode</code></td>
 <td><code>string</code></td>
 <td>Please refer to the description of the <code>layout_shape_mode</code> parameter in the <code>predict</code> method of the PaddleOCR-VL object.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>layoutSplitFormula</code></td>
+<td><code>boolean</code> | <code>null</code></td>
+<td>Splits clearly separated display-formula rows before recognition with PP-DocLayoutV4. Omit the field or pass <code>null</code> to use the pipeline or layout model configuration. The fallback value is <code>false</code>.</td>
 <td>No</td>
 </tr>
 <tr>
@@ -2554,6 +2590,12 @@ Below are the API reference and examples of multi-language service invocation:
 </tr>
 </tbody>
 </table>
+<p>Omitting any of these five fields or passing <code>null</code> uses the pipeline configuration. With correction enabled, full correction applies when the page meets the orientation confidence threshold and at least one deformation angle meets its threshold. The following request enables correction for one image.</p>
+<pre><code class="language-json">{
+  "file": "https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/paddleocr_vl_demo.png",
+  "fileType": 1,
+  "useLayoutDeform": true
+}</code></pre>
 <ul>
 <li>When the request is processed successfully, the <code>result</code> in the response body has the following attributes:</li>
 </ul>

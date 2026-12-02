@@ -2150,6 +2150,36 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <td>否</td>
 </tr>
 <tr>
+<td><code>useLayoutDeform</code></td>
+<td><code>boolean</code> | <code>null</code></td>
+<td>是否对送入 VLM 识别的裁图进行形变矫正。需要开启版面检测，并使用可预测页面形变参数的模型，例如 PP-DocLayoutV4。VL-1.8 默认关闭。</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>layoutDeformConfThresh</code></td>
+<td><code>number</code> | <code>null</code></td>
+<td>应用矫正所需的最低页面方向置信度。VL-1.8 默认值为 <code>0.9</code>。</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>layoutDeformMinRoll</code></td>
+<td><code>number</code> | <code>null</code></td>
+<td>触发完整矫正的最小残余旋转角，单位为度。VL-1.8 默认值为 <code>2.0</code>。</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>layoutDeformMinShear</code></td>
+<td><code>number</code> | <code>null</code></td>
+<td>触发完整矫正的最小剪切角，单位为度。VL-1.8 默认值为 <code>2.0</code>。</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>layoutDeformMinKeystone</code></td>
+<td><code>number</code> | <code>null</code></td>
+<td>触发完整矫正的最小梯形畸变角，单位为度。VL-1.8 默认值为 <code>2.0</code>。</td>
+<td>否</td>
+</tr>
+<tr>
 <td><code>useChartRecognition</code></td>
 <td><code>boolean</code> | <code>null</code></td>
 <td>请参阅PaddleOCR-VL对象中 <code>predict</code> 方法的 <code>use_chart_recognition</code> 参数相关说明。</td>
@@ -2195,6 +2225,12 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 <td><code>layoutShapeMode</code></td>
 <td><code>string</code></td>
 <td>请参阅PaddleOCR-VL对象中 <code>predict</code> 方法的 <code>layout_shape_mode</code> 参数相关说明。</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>layoutSplitFormula</code></td>
+<td><code>boolean</code> | <code>null</code></td>
+<td>是否在识别前拆分有明显分隔的独立公式行，仅对 PP-DocLayoutV4 生效。省略或传 <code>null</code> 时采用产线或版面模型配置，未配置时关闭。</td>
 <td>否</td>
 </tr>
 <tr>
@@ -2324,6 +2360,12 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 </tr>
 </tbody>
 </table>
+<p>这五个字段省略或传 <code>null</code> 时采用产线配置。开启矫正后，页面方向置信度达到阈值，且任一形变角度达到对应阈值时，应用完整矫正。以下请求为单张图像开启形变矫正。</p>
+<pre><code class="language-json">{
+  "file": "https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/paddleocr_vl_demo.png",
+  "fileType": 1,
+  "useLayoutDeform": true
+}</code></pre>
 <ul>
 <li>请求处理成功时，响应体的<code>result</code>具有如下属性：</li>
 </ul>
