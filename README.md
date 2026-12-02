@@ -37,7 +37,7 @@ English | [简体中文](./readme/README_cn.md) | [繁體中文](./readme/README
 ### 📄 Intelligent Document Parsing (LLM-Ready)
 > *Transforming messy visuals into structured data for the LLM era.*
 
-* **SOTA Document VLM**: Featuring **PaddleOCR-VL-1.6 (0.9B)**, the industry's leading lightweight vision-language model for document parsing. It achieves 96.3% accuracy on OmniDocBench v1.6, leads in text, formula, and table recognition, and shows significantly enhanced capabilities in ancient documents, rare characters, seals, and charts, with structured outputs in **Markdown** and **JSON** formats.
+* **Document VLM**: **PaddleOCR-VL-1.8 (0.9B)** combines PP-DocLayoutV4 layout analysis with region-level recognition and multi-page post-processing. It converts PDFs and images into structured **Markdown** or **JSON**.
 * **Structure-Aware Conversion**: Powered by **PP-StructureV3**, seamlessly convert complex PDFs and images into **Markdown** or **JSON**. Unlike the PaddleOCR-VL series models, it provides more fine-grained coordinate information, including table cell coordinates, text coordinates, and more.
 * **Production-Ready Efficiency**: Achieve commercial-grade accuracy with an ultra-small footprint. Outperforms numerous closed-source solutions in public benchmarks while remaining resource-efficient for edge/cloud deployment.
 
@@ -61,6 +61,12 @@ English | [简体中文](./readme/README_cn.md) | [繁體中文](./readme/README
 
 
 ## 📣 Recent updates
+
+### PaddleOCR 3.8.0
+
+- PaddleOCR-VL-1.8 is the default document parsing pipeline. It uses PP-DocLayoutV4, supports optional layout deformation correction, and adds document-level post-processing for multi-page results.
+- The 3.8 NVIDIA containers provide online and offline deployment for standard NVIDIA and SM120 pipelines with shared vLLM 0.19.0 images. VL-1.8 high-stability serving uses the PaddleX 3.8 images and SDK.
+- The minimum Python version is 3.9. See the [PaddleOCR-VL-1.8 guide](docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md) for inference and deployment instructions.
 
 ### 🔥 2026.07.22: HPD-Parsing is now available
 - **HPD-Parsing** is a lightweight vision-language model designed for high-throughput document parsing. It adopts a hierarchical parallel decoding paradigm and Progressive Multi-Token Prediction (P-MTP), achieving a peak throughput of 4,752 tokens/s on public benchmarks while maintaining competitive parsing accuracy.

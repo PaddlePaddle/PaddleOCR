@@ -7,6 +7,12 @@ hide:
 
 ### Recently Update
 
+#### PaddleOCR 3.8.0
+
+- Document parsing defaults to PaddleOCR-VL-1.8 with PP-DocLayoutV4. The pipeline supports layout deformation correction and multi-page post-processing.
+- Standard NVIDIA and SM120 pipelines provide online and offline images and share the vLLM 0.19.0 server images. VL-1.8 high-stability serving uses the matching PaddleX 3.8 images and SDK.
+- The minimum Python version is 3.9. See the [PaddleOCR-VL-1.8 guide](../version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md) for installation and deployment.
+
 #### 🔥🔥**2025.08.21: Release of PaddleOCR 3.2.0**, includes
 
 - **Significant Model Additions:**
