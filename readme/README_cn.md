@@ -61,11 +61,11 @@
 
 ## 📣 最新动态
 
-### PaddleOCR 3.8.0
+### 2026.12.03: PaddleOCR-VL-1.8 正式发布
 
-- 文档解析产线默认使用 PaddleOCR-VL-1.8，搭配 PP-DocLayoutV4，支持按需启用版面形变矫正，并为多页结果提供文档级后处理。
-- 3.8 NVIDIA 镜像提供通用 NVIDIA 和 SM120 产线的在线及离线版本，两类产线共用 vLLM 0.19.0 镜像。VL-1.8 高稳定性服务化使用 PaddleX 3.8 镜像和 SDK。
-- Python 下限为 3.9。推理与部署方法见 [PaddleOCR-VL-1.8 指南](../docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)。
+- PaddleOCR 3.8.0 默认使用 VL-1.8 解析文档，搭配 **PP-DocLayoutV4** 和 **0.9B** 识别模型。支持按需开启版面形变矫正，提升了生僻字和少数民族文字的识别效果，并可合并跨页表格、重建标题层级和衔接段落。
+- VL-1.8 在 OmniDocBench v1.6 上取得 **97.44** 分，在单张 A100 80 GB GPU 上以 160 并发达到 **4.34 页/秒**。
+- [Hugging Face 模型卡](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [使用指南](../docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)
 
 ### 🔥 2026.07.22: HPD-Parsing 新增上线
 - **HPD-Parsing** 是面向高吞吐文档解析的轻量级视觉语言模型。它采用层级并行解码范式和渐进式多 token 预测（P-MTP），在公开基准上达到 4,752 tokens/s 的峰值吞吐，同时保持有竞争力的解析精度。

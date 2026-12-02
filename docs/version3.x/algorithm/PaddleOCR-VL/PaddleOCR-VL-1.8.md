@@ -307,3 +307,19 @@ CMLOCRBench 覆盖藏文、传统蒙古文、维吾尔语、哈萨克语、凉�
 <div align="center">
 <img src="https://raw.githubusercontent.com/cuicheng01/PaddleX_doc_images/a6882b5b65d8026d1a8afcd6a56aa70a71deb924/images/paddleocr_vl_1_8/case_complex_table.jpg" alt="复杂表格结构识别示例" width="800" loading="lazy" />
 </div>
+
+## 引用
+
+技术报告的 arXiv 编号和链接待补充。
+
+```bibtex
+@misc{cui2026paddleocrvl18,
+  title = {{PaddleOCR-VL-1.8}: Higher Accuracy, Faster Inference and Broader Language Coverage for Document Parsing},
+  author = {Cheng Cui and Zhichao Liu and Yubo Zhang and Mengjie Wang and Changda Zhou and Yizhan Huang and Jiyu Zhuang and Yannian Fu and Qunyi Xie and Xiaolong Ma and Hongbin Zhang and Yi Yang and Lei Jia},
+  year = {2026},
+  eprint = {TODO},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {TODO}
+}
+```

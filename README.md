@@ -62,11 +62,11 @@ English | [简体中文](./readme/README_cn.md) | [繁體中文](./readme/README
 
 ## 📣 Recent updates
 
-### PaddleOCR 3.8.0
+### 2026.12.03: PaddleOCR-VL-1.8 is now available
 
-- PaddleOCR-VL-1.8 is the default document parsing pipeline. It uses PP-DocLayoutV4, supports optional layout deformation correction, and adds document-level post-processing for multi-page results.
-- The 3.8 NVIDIA containers provide online and offline deployment for standard NVIDIA and SM120 pipelines with shared vLLM 0.19.0 images. VL-1.8 high-stability serving uses the PaddleX 3.8 images and SDK.
-- The minimum Python version is 3.9. See the [PaddleOCR-VL-1.8 guide](docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md) for inference and deployment instructions.
+- The default document parser in PaddleOCR 3.8.0 pairs **PP-DocLayoutV4** with a **0.9B** recognizer. It supports optional page rectification, improves recognition of rare characters and ethnic-minority scripts, and reconstructs tables, headings, and paragraphs across pages.
+- VL-1.8 scores **97.44** on OmniDocBench v1.6 and reaches **4.34 pages/s** on a single A100 80 GB GPU at concurrency 160.
+- [Hugging Face model card](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [Usage guide](docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md)
 
 ### 🔥 2026.07.22: HPD-Parsing is now available
 - **HPD-Parsing** is a lightweight vision-language model designed for high-throughput document parsing. It adopts a hierarchical parallel decoding paradigm and Progressive Multi-Token Prediction (P-MTP), achieving a peak throughput of 4,752 tokens/s on public benchmarks while maintaining competitive parsing accuracy.

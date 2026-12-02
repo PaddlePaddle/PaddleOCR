@@ -306,3 +306,19 @@ All four methods receive the same VL-1.8 page-level outputs. Timing covers only 
 <div align="center">
 <img src="https://raw.githubusercontent.com/cuicheng01/PaddleX_doc_images/a6882b5b65d8026d1a8afcd6a56aa70a71deb924/images/paddleocr_vl_1_8/case_complex_table.jpg" alt="Example of complex table recognition" width="800" loading="lazy" />
 </div>
+
+## Citation
+
+The technical report's arXiv ID and URL are pending.
+
+```bibtex
+@misc{cui2026paddleocrvl18,
+  title = {{PaddleOCR-VL-1.8}: Higher Accuracy, Faster Inference and Broader Language Coverage for Document Parsing},
+  author = {Cheng Cui and Zhichao Liu and Yubo Zhang and Mengjie Wang and Changda Zhou and Yizhan Huang and Jiyu Zhuang and Yannian Fu and Qunyi Xie and Xiaolong Ma and Hongbin Zhang and Yi Yang and Lei Jia},
+  year = {2026},
+  eprint = {TODO},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {TODO}
+}
+```
