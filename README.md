@@ -64,9 +64,11 @@ English | [简体中文](./readme/README_cn.md) | [繁體中文](./readme/README
 
 ### 2026.12.03: PaddleOCR-VL-1.8 is now available
 
-- The default document parser in PaddleOCR 3.8.0 pairs **PP-DocLayoutV4** with a **0.9B** recognizer. It supports optional page rectification, improves recognition of rare characters and ethnic-minority scripts, and reconstructs tables, headings, and paragraphs across pages.
-- VL-1.8 scores **97.44** on OmniDocBench v1.6 and reaches **4.34 pages/s** on a single A100 80 GB GPU at concurrency 160.
-- [Hugging Face model card](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [Usage guide](docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md)
+1. **New records in core benchmarks and long-tail recognition.** VL-1.8 scores 97.44% on OmniDocBench v1.6, ranks first on both Real5-OmniDocBench and Wild-OmniDocBench, and is the first to break 90% on MDPBench with a score of 91.02%. Rare-character recognition accuracy jumps from 47.92% to 98.91%.
+2. **Layout analysis and rectification with no extra model inference.** The new PP-DocLayoutV4 predicts quadrilateral boxes directly and improves reading order. The same forward pass also estimates page deformation for automatic rectification.
+3. **First support for eight ethnic-minority scripts.** VL-1.8 covers Tibetan, Uyghur, Kazakh, Mongolian, Zhuang, Bai, Yi, and Korean, averaging 86.8% on CMLOCRBench and leading the runner-up by 16.5 percentage points. It is the world's first document parser with native support for both traditional Mongolian and Liangshan Standard Yi.
+
+[Hugging Face model card](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [Usage guide](docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md)
 
 ### 🔥 2026.07.22: HPD-Parsing is now available
 - **HPD-Parsing** is a lightweight vision-language model designed for high-throughput document parsing. It adopts a hierarchical parallel decoding paradigm and Progressive Multi-Token Prediction (P-MTP), achieving a peak throughput of 4,752 tokens/s on public benchmarks while maintaining competitive parsing accuracy.

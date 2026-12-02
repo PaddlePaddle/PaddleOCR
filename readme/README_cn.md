@@ -63,9 +63,11 @@
 
 ### 2026.12.03: PaddleOCR-VL-1.8 正式发布
 
-- PaddleOCR 3.8.0 默认使用 VL-1.8 解析文档，搭配 **PP-DocLayoutV4** 和 **0.9B** 识别模型。支持按需开启版面形变矫正，提升了生僻字和少数民族文字的识别效果，并可合并跨页表格、重建标题层级和衔接段落。
-- VL-1.8 在 OmniDocBench v1.6 上取得 **97.44** 分，在单张 A100 80 GB GPU 上以 160 并发达到 **4.34 页/秒**。
-- [Hugging Face 模型卡](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [使用指南](../docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)
+1. **基础与长尾识别刷新纪录**：OmniDocBench v1.6 达 97.44%，Real5/Wild 均居第一，MDPBench 达 91.02%（全球首个破 90%）；生僻字精度由 47.92% 跃升至 98.91%。
+2. **版面分析与零开销矫正**：全新 PP-DocLayoutV4 支持原生四点框与更精准的阅读顺序，单次前向即可同步输出几何形变参数，实现零额外开销自动矫正。
+3. **首次支持 8 种少数民族文字**：覆盖藏、维、哈、蒙、壮、白、彝、朝鲜文，平均精度 86.8%（领先第二名 16.5 个百分点），全球首个原生支持传统蒙古文与凉山规范彝文。
+
+[Hugging Face 模型卡](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [使用指南](../docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)
 
 ### 🔥 2026.07.22: HPD-Parsing 新增上线
 - **HPD-Parsing** 是面向高吞吐文档解析的轻量级视觉语言模型。它采用层级并行解码范式和渐进式多 token 预测（P-MTP），在公开基准上达到 4,752 tokens/s 的峰值吞吐，同时保持有竞争力的解析精度。
