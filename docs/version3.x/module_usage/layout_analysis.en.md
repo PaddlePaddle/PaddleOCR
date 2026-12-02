@@ -36,21 +36,21 @@ The model uses RT-DETR with an HGNetV2 backbone and a hybrid encoder (AIFI and F
 
 - **Quadrilateral localization.** The model predicts the region center and four corner offsets to fit skewed regions in scanned or photographed documents.
 - **D²RO reading order.** The model predicts both immediate successors and page-wide precedence. The decoder uses local relations to keep the reading flow continuous within columns and global relations to order groups of elements.
-- **Page deformation.** The model estimates rotation, shear, and horizontal and vertical perspective coefficients. PaddleOCR-VL-1.8 can use these parameters to rectify crops before recognition. Rectification is off by default. Enable it with <code>use_layout_deform=True</code> in the pipeline.
+- **Page deformation.** The model estimates rotation, shear, and horizontal and vertical perspective coefficients. PaddleOCR-VL-1.8 can use these parameters to rectify crops before recognition. Rectification is off by default. Enable it with `use_layout_deform=True` in the pipeline.
 
 Training has two phases. The first trains localization and reading order. The second freezes those components and trains the deformation head on synthetically distorted pages.
 
 The model card reports about 52% lower per-page layout processing time than PP-DocLayoutV3 on the same A100. The end-to-end document parsing evaluation also includes updated recognition weights. [Hugging Face model card](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4) · [PaddleOCR-VL-1.8 evaluation](../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md#evaluation)
 
-Model downloads [Paddle static inference model](https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayoutV4_infer.tar) · [Safetensors weights](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors)
+Choose the model format for your inference engine. [Paddle static inference model](https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayoutV4_infer.tar) · [Safetensors weights](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors)
 
 Run PP-DocLayoutV4 as a standalone model with the PaddleOCR CLI.
 
-~~~bash
+```bash
 paddleocr layout_detection \
     -i https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg \
     --model_name PP-DocLayoutV4
-~~~
+```
 
 ### PP-DocLayoutV2
 

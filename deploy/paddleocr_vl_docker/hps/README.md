@@ -32,7 +32,9 @@
 - Docker >= 19.03
 - Docker Compose >= 2.0
 
-默认 Compose 将 Triton 产线和 vLLM 部署在同一张 GPU 上，硬件支持范围取决于两者的组合。既有 HPS 部署使用 CC 8.0 至 9.x 的 GPU。PaddleOCR-VL 1.8 已在 32 GB V100（CC 7.0、驱动 550.54.14）上通过单卡 `/layout-parsing` 验证，测试使用 `paddlex3.7-gpu` 基础镜像、PaddleX 3.8.0 wheel、1.8 SDK 和 vLLM 0.18.1 FP16。其他 GPU 型号以所用 Triton 和 VLM 镜像的端到端验证结果为准。
+默认 Compose 将 Triton 产线和 vLLM 部署在同一张 GPU 上，GPU 兼容性取决于两个镜像及驱动。使用 `paddlex3.8-gpu`、PaddleOCR-VL-1.8 SDK 和 vLLM 0.19.0 的配置已在 A100（CC 8.0）上通过 `/layout-parsing` 和 `/restructure-pages` 验证。
+
+早期 V100 兼容性测试在一张 32 GB V100（CC 7.0、驱动 550.54.14）上验证了 `/layout-parsing`，使用的是 `paddlex3.7-gpu` 基础镜像、PaddleX 3.8.0 wheel、PaddleOCR-VL-1.8 SDK 和 vLLM 0.18.1 FP16。
 
 ## 快速开始
 
@@ -96,7 +98,7 @@ export HPS_MAX_CONCURRENT_INFERENCE_REQUESTS=8
 | `HPS_PIPELINE_NAME` | `PaddleOCR-VL-1.8` | 产线名称 |
 | `HPS_PADDLEX_VERSION` | `3.8` | PaddleX 版本（仅填 major.minor，如 `3.8`），同时决定 Triton 基础镜像标签（`paddlex${HPS_PADDLEX_VERSION}-gpu`）和 SDK 发布目录（`v${HPS_PADDLEX_VERSION}`），二者保持一致 |
 | `HPS_SDK_DIR` | `paddlex_hps_PaddleOCR-VL-1.8_sdk` | 解压后的 SDK 目录，遵循 `paddlex_hps_${HPS_PIPELINE_NAME}_sdk` |
-| `HPS_VLM_IMAGE` | `paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0` | 统一的 NVIDIA vLLM 服务镜像，可用候选镜像覆盖。 |
+| `HPS_VLM_IMAGE` | `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0` | 通用 NVIDIA vLLM 服务镜像。自定义时填写完整的镜像地址和标签。 |
 
 常见配置示例：
 
@@ -125,7 +127,7 @@ export HPS_MAX_CONCURRENT_INFERENCE_REQUESTS=8
 
 如需调整产线相关配置（如模型路径、批处理大小、部署设备等），请参考 [PaddleOCR-VL 使用教程](https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/pipeline_usage/PaddleOCR-VL.md) 中的产线配置调整说明章节。
 
-PaddleOCR-VL 1.8 的 HPS Compose 会通过 `--backend_config` 加载 [`vlm_server_config.yaml`](vlm_server_config.yaml)，默认启动两个共享同一推理引擎的 vLLM HTTP 前端。使用支持多前端启动的配套 VLM 镜像时，可以在这个文件中调整 `api-server-count`。
+PaddleOCR-VL-1.8 的 HPS Compose 会通过 `--backend_config` 加载 [`vlm_server_config.yaml`](vlm_server_config.yaml)，默认启动两个共享同一推理引擎的 vLLM HTTP 前端。使用支持多前端启动的配套 VLM 镜像时，可以在这个文件中调整 `api-server-count`。
 
 ## API 使用
 

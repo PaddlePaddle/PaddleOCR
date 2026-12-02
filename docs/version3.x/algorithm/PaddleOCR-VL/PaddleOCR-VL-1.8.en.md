@@ -220,13 +220,13 @@ With the same layout model, faithful transcription accuracy rises from 10.73 for
 
 ### Recognition capabilities
 
-The in-house tests evaluate the recognizer separately for tables, ancient Chinese books, rare characters, text lines, and text detection. On the rare-character test, `1 − CER` improves from 47.92 for VL-1.6 to **98.91**.
+The in-house tests evaluate the recognizer separately for tables, ancient Chinese books, rare characters, text lines, and text detection. On the rare-character test, `1 − CER` improves from 47.92% for VL-1.6 to **98.91%**.
 
 <div align="center">
 <img src="https://raw.githubusercontent.com/cuicheng01/PaddleX_doc_images/a6882b5b65d8026d1a8afcd6a56aa70a71deb924/images/paddleocr_vl_1_8/inhouse_core.png" alt="In-house recognition results for tables, ancient books, rare characters, text lines, and text detection" width="800" loading="lazy" />
 </div>
 
-CMLOCRBench contains 2,088 pages of Tibetan, traditional Mongolian script, Uyghur, Kazakh, Liangshan Standard Yi, Korean, Zhuang, and Bai. VL-1.8 achieves a macro-average `1 − CER` of **0.868**. The next-highest score in the figure is 0.703, and VL-1.6 scores 0.582.
+CMLOCRBench contains 2,088 pages of Tibetan, traditional Mongolian script, Uyghur, Kazakh, Liangshan Standard Yi, Korean, Zhuang, and Bai. The figure reports macro-average `1 − CER` as a decimal. VL-1.8 scores **0.868**. The next-highest score is 0.703, and VL-1.6 scores 0.582.
 
 <div align="center">
 <img src="https://raw.githubusercontent.com/cuicheng01/PaddleX_doc_images/a6882b5b65d8026d1a8afcd6a56aa70a71deb924/images/paddleocr_vl_1_8/cmlocrbench.png" alt="Full-page OCR results for eight Chinese ethnic-minority languages on CMLOCRBench" width="800" loading="lazy" />

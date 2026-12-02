@@ -25,21 +25,21 @@ PP-DocLayoutV4 是 PaddleOCR-VL-1.8 的默认版面分析模型。它从页面�
 
 - **四边形定位**。模型直接回归区域中心和四个角点的偏移，用四边形贴合扫描或拍摄页面中的倾斜区域。
 - **D²RO 阅读顺序预测**。模型同时预测相邻元素的接续关系和全页元素的先后关系。解码时用局部关系保持多栏内容的阅读连续性，用全局关系确定各段内容的顺序。
-- **页面形变估计**。模型预测页面旋转、剪切以及水平和垂直透视系数。PaddleOCR-VL-1.8 可以用这些参数在识别前矫正裁图。该功能默认关闭，可在产线上设置 <code>use_layout_deform=True</code> 启用。
+- **页面形变估计**。模型预测页面旋转、剪切以及水平和垂直透视系数。PaddleOCR-VL-1.8 可以用这些参数在识别前矫正裁图。该功能默认关闭，可在产线上设置 `use_layout_deform=True` 启用。
 
 训练分两个阶段。第一阶段训练版面定位和阅读顺序，第二阶段冻结这些部分，用合成形变页面单独训练形变分支。
 
-模型卡在同一张 A100 上测得，PP-DocLayoutV4 的单页版面处理耗时比 V3 降低约 52%。文档解析的端到端评测还包含识别模型权重的更新。 [Hugging Face 模型卡](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4) · [PaddleOCR-VL-1.8 指南](../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)
+模型卡在同一张 A100 上测得，PP-DocLayoutV4 的单页版面处理耗时比 V3 降低约 52%。文档解析的端到端评测还包含识别模型权重的更新。[Hugging Face 模型卡](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4) · [PaddleOCR-VL-1.8 评测结果](../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md#evaluation)
 
-模型下载 [Paddle 静态推理包](https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayoutV4_infer.tar) · [Safetensors 权重](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors)
+按推理引擎选择模型格式。[Paddle 静态推理包](https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayoutV4_infer.tar) · [Safetensors 权重](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors)
 
 使用 PaddleOCR CLI 单独运行 PP-DocLayoutV4。
 
-~~~bash
+```bash
 paddleocr layout_detection \
     -i https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg \
     --model_name PP-DocLayoutV4
-~~~
+```
 
 ### PP-DocLayoutV2
 

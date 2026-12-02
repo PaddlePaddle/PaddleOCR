@@ -5,7 +5,7 @@ comments: true
 # PaddleOCR-VL NVIDIA SM120 GPU Usage Tutorial
 
 > INFO:
-> Unless otherwise specified, the term "PaddleOCR-VL" in this tutorial refers to the PaddleOCR-VL model series (e.g., PaddleOCR-VL-1.6). References specific to the PaddleOCR-VL v1 version will be explicitly noted.
+> Unless otherwise specified, the term "PaddleOCR-VL" in this tutorial refers to the PaddleOCR-VL model series (e.g., PaddleOCR-VL-1.8). References specific to the PaddleOCR-VL v1 version will be explicitly noted.
 
 Use this guide to set up local PaddlePaddle inference and the CUDA 12.9 API image on GPUs with compute capability 12.0 (SM120). These include GeForce RTX 50-series and RTX PRO Blackwell models. Other Blackwell GPUs have different compute capabilities, including B200 (10.0), B300 (10.3), and GB10 (12.1). See the [NVIDIA GPU compute capability table](https://developer.nvidia.com/cuda/gpus).
 
@@ -60,8 +60,7 @@ docker run \
 
 If you wish to use PaddleOCR-VL in an offline environment, replace `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120` (image size approximately 10 GB) in the above command with the offline version image `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120-offline` (image size approximately 12 GB).
 
-> NOTE:
-> If the registry does not yet have the 3.8 SM120 API image, load the matching local 3.8 API image and tag it with the image reference above. Do not substitute the unversioned `latest` image when testing VL-1.8.
+On a connected machine, pull the offline image with `docker pull` and export it with `docker save`. Import it on the offline machine with `docker load`.
 
 ### 1.2 Method 2: Manually Install the Inference Engine and PaddleOCR
 
@@ -107,7 +106,7 @@ This section shows how to start the vLLM inference service on an SM120 GPU.
 | --- | --- | --- |
 | Official Docker image | Supported with steps in this guide | Continue with Section 3.1.1. |
 | Install dependencies with the PaddleOCR CLI and launch the service | Supported with steps in this guide | Continue with Section 3.1.2. |
-| Launch the service directly with the acceleration framework | Not verified | See the [main guide](./PaddleOCR-VL.en.md#3-vlm) for native vLLM startup. |
+| Launch the service directly with the acceleration framework | Not verified | [Native vLLM startup in the main guide](./PaddleOCR-VL.en.md#313-launch-service-directly-using-inference-acceleration-frameworks) |
 
 There are two methods to start the VLM inference service; choose one:
 
@@ -146,11 +145,7 @@ docker run \
 ```
 
 > TIP:
-> Images with the `latest-xxx` tag correspond to the latest version.
-> If the corresponding `latest` image already exists locally and you want the newest features or fixes, we recommend running `docker pull` again before using it.
-> If you want to use an image corresponding to a specific PaddleOCR version, you can replace `latest` in the tag with the desired version number: `paddleocr<major>.<minor>`.
-> For example:
-> `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0-offline`
+> `paddleocr3.8-nvidia-gpu-vllm0.19.0` uses PaddleOCR 3.8 and vLLM 0.19.0. The `-offline` image bundles the VLM recognition model so the server can start offline.
 
 
 #### 3.1.2 Method 2: Installation and Usage via PaddleOCR CLI
@@ -233,7 +228,7 @@ This section mainly introduces how to deploy PaddleOCR-VL as a service and invok
 <a id="sm120-compose"></a>
 ### 4.1 Method 1: Deploy Using Docker Compose
 
-Use [`compose.yaml`](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/compose.yaml) with [`.env`](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env) for online use or [`.env.offline`](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env.offline) for offline use. If you have checked out this branch, you can find all three files under `deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/`.
+The deployment files are in `deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/` in the repository. Keep the Compose file and the environment file for your deployment mode in the same directory. [Compose file](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/compose.yaml) · [Online `.env`](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env) · [Offline `.env.offline`](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env.offline)
 
 Both configurations use a dedicated CUDA 12.9 SM120 API image and the same vLLM 0.19.0 VLM images as regular NVIDIA GPUs:
 
@@ -242,23 +237,21 @@ Both configurations use a dedicated CUDA 12.9 SM120 API image and the same vLLM 
 | Online (`.env`) | `paddleocr3.8-nvidia-gpu-sm120` | `paddleocr3.8-nvidia-gpu-vllm0.19.0` |
 | Offline (`.env.offline`) | `paddleocr3.8-nvidia-gpu-sm120-offline` | `paddleocr3.8-nvidia-gpu-vllm0.19.0-offline` |
 
-Both VLM images can be pulled directly. If the matching SM120 API tag is not yet available in the registry, load the corresponding local API image and tag it as `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120` (online) or `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120-offline` (offline). Pulling the VLM service alone does not require the API image.
-
 Run the following commands in the directory containing `compose.yaml`. The API listens on port **8080** by default.
 
 ```shell
-# Online: pull the shared VLM, then start both services.
-docker compose pull paddleocr-vlm-server
+# Pull the online API and VLM images, then start both services.
+docker compose pull
 docker compose up --pull missing
 ```
 
-For an offline deployment, use a connected machine to pull the offline VLM image. Export both offline images and import them on the target machine before starting the services.
+On a connected machine, pull both offline images and export them with `docker save`. Transfer the images, import them on the target machine with `docker load`, then start the services.
 
 ```shell
-# On a connected machine:
-docker compose --env-file .env.offline pull paddleocr-vlm-server
+# Pull both offline images on a connected machine.
+docker compose --env-file .env.offline pull
 
-# On the target machine, after importing both offline images:
+# Start the services on the target machine after importing both images.
 docker compose --env-file .env.offline up --pull never
 ```
 

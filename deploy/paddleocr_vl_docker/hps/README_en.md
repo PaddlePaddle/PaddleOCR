@@ -32,7 +32,9 @@ Client → FastAPI Gateway → Triton Server → vLLM Server
 - Docker >= 19.03
 - Docker Compose >= 2.0
 
-The default Compose setup runs the Triton pipeline and vLLM on the same GPU. Compatibility depends on both containers. Existing HPS deployments use GPUs with compute capability 8.0 through 9.x. PaddleOCR-VL 1.8 passed a single-GPU `/layout-parsing` test on a 32 GB V100 (CC 7.0, driver 550.54.14) using the `paddlex3.7-gpu` base image, PaddleX 3.8.0 wheel, 1.8 SDK, and vLLM 0.18.1 in FP16. Validate other GPU models end to end with the Triton and VLM images you plan to deploy.
+The default Compose setup runs the Triton pipeline and vLLM on the same GPU. GPU compatibility depends on both images and the driver. The configuration with `paddlex3.8-gpu`, the PaddleOCR-VL-1.8 SDK, and vLLM 0.19.0 passed the `/layout-parsing` and `/restructure-pages` tests on an A100 (CC 8.0).
+
+An earlier compatibility test verified `/layout-parsing` on a single 32 GB V100 (CC 7.0, driver 550.54.14) with the `paddlex3.7-gpu` base image, the PaddleX 3.8.0 wheel, the PaddleOCR-VL-1.8 SDK, and vLLM 0.18.1 in FP16.
 
 ## Quick Start
 
@@ -96,7 +98,7 @@ This solution reuses the PaddleX [High-Stability Serving](https://paddlepaddle.g
 | `HPS_PIPELINE_NAME` | `PaddleOCR-VL-1.8` | Pipeline name |
 | `HPS_PADDLEX_VERSION` | `3.8` | PaddleX version (major.minor only, e.g. `3.8`). Drives both the Triton base image tag (`paddlex${HPS_PADDLEX_VERSION}-gpu`) and the SDK release directory (`v${HPS_PADDLEX_VERSION}`), keeping them in sync |
 | `HPS_SDK_DIR` | `paddlex_hps_PaddleOCR-VL-1.8_sdk` | Extracted SDK directory, following `paddlex_hps_${HPS_PIPELINE_NAME}_sdk` |
-| `HPS_VLM_IMAGE` | `paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0` | Shared NVIDIA vLLM server image. Set this to use a candidate image. |
+| `HPS_VLM_IMAGE` | `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0` | Shared NVIDIA vLLM server image. Use a fully qualified image reference when overriding it. |
 
 Common examples:
 
@@ -125,7 +127,7 @@ Common examples:
 
 To adjust pipeline configurations (such as model path, batch size, deployment device, etc.), please refer to the Pipeline Configuration section in the [PaddleOCR-VL Usage Tutorial](https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/pipeline_usage/PaddleOCR-VL.en.md).
 
-For PaddleOCR-VL 1.8, HPS Compose passes [`vlm_server_config.yaml`](vlm_server_config.yaml) through `--backend_config` to start two vLLM HTTP frontends that share one inference engine. Adjust `api-server-count` in this file when using a VLM image that supports multiple frontends.
+For PaddleOCR-VL-1.8, HPS Compose passes [`vlm_server_config.yaml`](vlm_server_config.yaml) through `--backend_config` to start two vLLM HTTP frontends that share one inference engine. Adjust `api-server-count` in this file when using a VLM image that supports multiple frontends.
 
 ## API Usage
 

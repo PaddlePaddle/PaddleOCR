@@ -5,7 +5,7 @@ comments: true
 # PaddleOCR-VL Usage Tutorial
 
 > INFO:
-> PaddleOCR provides a unified interface for the PaddleOCR-VL model series to facilitate quick setup and usage. Unless otherwise specified, the term "PaddleOCR-VL" in this tutorial and related hardware usage tutorials refers to the PaddleOCR-VL model series (e.g., PaddleOCR-VL-1.6). References specific to the PaddleOCR-VL v1 version will be explicitly noted.
+> PaddleOCR provides a unified interface for the PaddleOCR-VL model series to facilitate quick setup and usage. Unless otherwise specified, the term "PaddleOCR-VL" in this tutorial and related hardware usage tutorials refers to the PaddleOCR-VL model series (e.g., PaddleOCR-VL-1.8). References specific to the PaddleOCR-VL v1 version will be explicitly noted.
 
 PaddleOCR-VL is an advanced and efficient document parsing model designed specifically for element recognition in documents. Taking its initial version (PaddleOCR-VL v1) as an example, its core component is PaddleOCR-VL-0.9B, a compact yet powerful Vision-Language Model (VLM) composed of a NaViT-style dynamic resolution visual encoder and the ERNIE-4.5-0.3B language model, enabling precise element recognition. The model series supports 109 languages and excels in recognizing complex elements (such as text, tables, formulas, and charts) while maintaining extremely low resource consumption. Comprehensive evaluations on widely used public benchmarks and internal benchmarks demonstrate that PaddleOCR-VL achieves SOTA performance in both page-level document parsing and element-level recognition. It significantly outperforms existing Pipeline-based solutions, document parsing multimodal schemes, and advanced general-purpose multimodal large models, while offering faster inference speeds. These advantages make it highly suitable for deployment in real-world scenarios.
 
@@ -42,9 +42,9 @@ Choose the guide that matches your hardware first.
 
 If you just want to first confirm which hardware PaddleOCR-VL can be deployed on, or which inference methods are supported by specific hardware, read the [PaddleOCR-VL Inference Method and Hardware Support Matrix](#inference-device-support-for-paddleocr-vl) before continuing.
 
-### 3.8 Docker images for branch testing
+### 3.8 Docker images
 
-Use the versioned tags below to test VL-1.8. Run the commands for the components you need; you do not need to pull all of the images.
+Pull the versioned images needed for your PaddleOCR-VL-1.8 deployment.
 
 ```shell
 registry=ccr-2vdh3abv-pub.cnc.bj.baidubce.com
@@ -61,7 +61,7 @@ docker pull "$registry/paddlex/hps:paddlex3.8-gpu"
 docker pull "$registry/paddlepaddle/paddlex-genai-vllm-server:paddlex3.8-vllm0.19.0"
 ```
 
-SM120 uses the two shared vLLM images above with a [dedicated API image](./PaddleOCR-VL-NVIDIA-Blackwell.en.md#sm120-compose). For hardware-specific guides that still use `latest` tags, those tags do not select the 3.8 candidates.
+SM120 uses the two shared vLLM images above with a dedicated API image. [SM120 deployment guide](./PaddleOCR-VL-NVIDIA-Blackwell.en.md#sm120-compose)
 
 ## PaddleOCR-VL Inference Method and Hardware Support Matrix {#inference-device-support-for-paddleocr-vl}
 
@@ -321,14 +321,6 @@ docker load -i paddleocr-vl-paddleocr3.8-nvidia-gpu-offline.tar
 ```
 
 The image comes preinstalled with the PaddlePaddle framework and does not include any other inference engines. If you want to use other inference engines, it is recommended to install them manually using Method 2 (it is not recommended to install them in an environment where the PaddlePaddle framework is preinstalled).
-
-> TIP:
-> Images with the `latest-xxx` tag correspond to the latest version.
-> If the corresponding `latest` image already exists locally and you want the newest features or fixes, we recommend running `docker pull` again before using it.
-> If you want to use a specific version of the image, you can replace `latest` in the tag with the desired PaddleOCR version number: `paddleocr<major>.<minor>`.
-> For example:
-> `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.3-nvidia-gpu-offline`
-
 
 ### 1.2 Method 2: Manually Install the Inference Engine and PaddleOCR {#manual-install-inference-engine-and-paddleocr}
 
@@ -1821,11 +1813,7 @@ docker run \
 Here, `./vllm_config.yml` refers to a local configuration file in the current working directory on the host machine. If the file is located elsewhere, replace it with an actual absolute path or a relative path with an explicit directory prefix.
 
 > TIP:
-> Images with the `latest-xxx` tag correspond to the latest version.
-> If the corresponding `latest` image already exists locally and you want the newest features or fixes, we recommend running `docker pull` again before using it.
-> If you want to use an image corresponding to a specific PaddleOCR version, you can replace `latest` in the tag with the desired version number: `paddleocr<major>.<minor>`.
-> For example:
-> `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0-offline`
+> `paddleocr3.8-nvidia-gpu-vllm0.19.0` uses PaddleOCR 3.8 and vLLM 0.19.0. The `-offline` image bundles the VLM recognition model so the server can start offline.
 
 
 #### 3.1.2 Method 2: Installation and Usage via PaddleOCR CLI
@@ -1921,7 +1909,7 @@ paddleocr doc_parser --input https://paddle-model-ecology.bj.bcebos.com/paddlex/
 
 In addition, you can specify the model name used by the service via `--vl_rec_api_model_name`, and specify the API key used for authentication via `--vl_rec_api_key`. Examples are as follows:
 
-For a VL 1.6 server started with the default parameters of `vllm serve`:
+For a VL-1.6 server started with the default parameters of `vllm serve`:
 
 ```shell
 paddleocr doc_parser \
@@ -1970,7 +1958,7 @@ pipeline = PaddleOCRVL(
 
 In addition, you can specify the model name used by the service via `vl_rec_api_model_name`, and specify the API key used for authentication via `vl_rec_api_key`.
 
-For a VL 1.6 server started with the default parameters of `vllm serve`:
+For a VL-1.6 server started with the default parameters of `vllm serve`:
 
 ```python
 pipeline = PaddleOCRVL(
@@ -2590,7 +2578,7 @@ Below are the API reference and examples of multi-language service invocation:
 </tr>
 </tbody>
 </table>
-<p>Omitting any of these five fields or passing <code>null</code> uses the pipeline configuration. With correction enabled, full correction applies when the page meets the orientation confidence threshold and at least one deformation angle meets its threshold. The following request enables correction for one image.</p>
+<p>For <code>useLayoutDeform</code> and the four <code>layoutDeform*</code> thresholds, omitting a field or passing <code>null</code> uses its value from the pipeline configuration. With correction enabled, full correction applies when the page meets the orientation confidence threshold and at least one deformation angle meets its threshold. The following request enables correction for one image.</p>
 <pre><code class="language-json">{
   "file": "https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/paddleocr_vl_demo.png",
   "fileType": 1,

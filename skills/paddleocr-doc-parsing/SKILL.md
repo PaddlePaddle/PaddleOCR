@@ -3,7 +3,7 @@ name: paddleocr-doc-parsing
 description: >-
   Use this skill to extract structured Markdown/JSON from PDFs and document images—tables with
   cell-level precision, formulas as LaTeX, figures, seals, charts, headers/footers, multi-column
-  layout and correct reading order. Supports local PaddleOCR-VL 1.8 and cloud API parsing.
+  layout and correct reading order. Supports local PaddleOCR-VL-1.8 and cloud API parsing.
   Trigger terms: 文档解析, 版面分析, 版面还原, 表格提取, 公式识别, 多栏排版, 扫描件结构化,
   发票, 财报, 复杂 PDF, PDF转Markdown, 图表, 阅读顺序; reading order, formula, LaTeX,
   layout parsing, structure extraction, PP-StructureV3, PaddleOCR-VL.
@@ -35,9 +35,9 @@ metadata:
 
 ## Usage
 
-Use local inference when the user requests local or offline processing, or explicitly asks for PaddleOCR-VL 1.8. For other requests, use the cloud API.
+Use local inference when the user requests local or offline processing, or explicitly asks for PaddleOCR-VL-1.8. For other requests, use the cloud API.
 
-### Local PaddleOCR-VL 1.8
+### Local PaddleOCR-VL-1.8
 
 Use a local PDF or image and install `paddleocr[doc-parser]>=3.8.0` with a [supported inference engine](https://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/PaddleOCR-VL.html). Local inference requires no API token. For offline use, make the model files available locally in advance. If the local runtime or input file is unavailable, report what is missing and keep the task local.
 

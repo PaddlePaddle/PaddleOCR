@@ -5,7 +5,7 @@ comments: true
 # PaddleOCR-VL 使用教程
 
 > INFO:
-> PaddleOCR 为 PaddleOCR-VL 系列模型提供了统一的接口，方便用户快速上手和使用。除非另有说明，本教程及相关硬件使用教程中提到的 “PaddleOCR-VL” 均指 PaddleOCR-VL 系列模型（如 PaddleOCR-VL-1.6 等）；若特指 PaddleOCR-VL v1 版本，将另行明确标注。
+> PaddleOCR 为 PaddleOCR-VL 系列模型提供了统一的接口，方便用户快速上手和使用。除非另有说明，本教程及相关硬件使用教程中提到的 “PaddleOCR-VL” 均指 PaddleOCR-VL 系列模型（如 PaddleOCR-VL-1.8）。特指 PaddleOCR-VL v1 时会明确标注。
 
 PaddleOCR-VL 是一款先进、高效的文档解析模型，专为文档中的元素识别设计。以其初代版本（PaddleOCR-VL v1）为例，其核心组件为 PaddleOCR-VL-0.9B，这是一种紧凑而强大的视觉语言模型（VLM），它由 NaViT 风格的动态分辨率视觉编码器与 ERNIE-4.5-0.3B 语言模型组成，能够实现精准的元素识别。该系列模型支持 109 种语言，并在识别复杂元素（如文本、表格、公式和图表）方面表现出色，同时保持极低的资源消耗。通过在广泛使用的公开基准与内部基准上的全面评测，PaddleOCR-VL 在页级文档解析与元素级识别均达到 SOTA 表现。它显著优于现有的基于Pipeline方案和文档解析多模态方案以及先进的通用多模态大模型，并具备更快的推理速度。这些优势使其非常适合在真实场景中落地部署。
 
@@ -42,9 +42,9 @@ PaddleOCR-VL 整体由版面分析与 VLM 识别两个核心阶段组成。下�
 
 如果你只是想先确认 PaddleOCR-VL 支持在哪些硬件上部署，或是特定硬件支持哪些推理方式，请先阅读下方的 [PaddleOCR-VL 推理方式与硬件支持矩阵](#paddleocr-vl-对推理设备的支持情况)。
 
-### 分支测试用的 3.8 Docker 镜像
+### 3.8 Docker 镜像
 
-测试 VL-1.8 时，请按需拉取下面带版本号的镜像，无需下载所有条目。
+部署 PaddleOCR-VL-1.8 时，请按需拉取以下带版本号的镜像。
 
 ```shell
 registry=ccr-2vdh3abv-pub.cnc.bj.baidubce.com
@@ -61,7 +61,7 @@ docker pull "$registry/paddlex/hps:paddlex3.8-gpu"
 docker pull "$registry/paddlepaddle/paddlex-genai-vllm-server:paddlex3.8-vllm0.19.0"
 ```
 
-SM120 共用上面两份 vLLM 镜像，产线使用 [SM120 专用 API 镜像](./PaddleOCR-VL-NVIDIA-Blackwell.md#sm120-compose)。其他硬件教程中仍使用 `latest` 的命令不会选中对应的 3.8 候选镜像。
+SM120 共用上面两份 vLLM 镜像，产线使用专用 API 镜像。 [SM120 部署教程](./PaddleOCR-VL-NVIDIA-Blackwell.md#sm120-compose)
 
 ## PaddleOCR-VL 推理方式与硬件支持矩阵 {#paddleocr-vl-对推理设备的支持情况}
 
@@ -161,13 +161,6 @@ docker load -i paddleocr-vl-paddleocr3.8-nvidia-gpu-offline.tar
 ```
 
 镜像中仅预装飞桨框架，未安装其他推理引擎（如 Transformers）。如果希望使用其他推理引擎，建议采用方法二手动安装（不建议在预装飞桨框架的环境中安装）。
-
-> TIP:
-> 标签后缀为 `latest-xxx` 的镜像对应最新版本。
-> 如果本地已经存在对应的 `latest` 镜像，但希望使用最新功能或修复，建议在继续使用前重新执行一次 `docker pull` 更新镜像。
-> 如果希望使用特定版本的镜像，可以将标签中的 `latest` 替换为 PaddleOCR 版本号：`paddleocr<major>.<minor>`。
-> 例如：
-> `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.3-nvidia-gpu-offline`
 
 ### 1.2 方法二：手动安装推理引擎和 PaddleOCR {#manual-install-inference-engine-and-paddleocr}
 
@@ -1579,7 +1572,7 @@ PaddleOCR 提供 vLLM 和 FastDeploy Docker 镜像。使用 Docker 19.03 或以�
         paddleocr genai_server --model_name PaddleOCR-VL-1.8-0.9B --host 0.0.0.0 --port 8118 --backend vllm
     ```
 
-    如果您希望在无法连接互联网的环境中启动服务，请将上述命令中的 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0`更换为离线版本镜像 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0-offline`。
+    如果您希望在无法连接互联网的环境中启动服务，请将上述命令中的 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0` 更换为离线版本镜像 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0-offline`。
 
 === "启动 FastDeploy 服务"
 
@@ -1611,10 +1604,7 @@ docker run \
 其中，`./vllm_config.yml` 表示宿主机当前目录下的本地配置文件路径；如果文件位于其他位置，请替换为实际绝对路径或带目录前缀的相对路径。
 
 > TIP:
-> 标签后缀为 `latest-xxx` 的镜像对应最新版本。
-> 如果本地已经存在对应的 `latest` 镜像，但希望使用最新功能或修复，建议在继续使用前重新执行一次 `docker pull` 更新镜像。
-> 例如：
-> `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0-offline`
+> `paddleocr3.8-nvidia-gpu-vllm0.19.0` 对应 PaddleOCR 3.8 和 vLLM 0.19.0。带 `-offline` 后缀的镜像内置 VLM 识别模型，可在离线环境中启动。
 
 #### 3.1.2 方法二：通过 PaddleOCR CLI 安装和使用
 
@@ -1711,7 +1701,7 @@ paddleocr doc_parser --input https://paddle-model-ecology.bj.bcebos.com/paddlex/
 
 此外，可通过 `--vl_rec_api_model_name` 指定服务使用的模型名称，`--vl_rec_api_key` 指定鉴权使用的 API key。示例如下：
 
-使用 `vllm serve` 默认参数启动的 VL 1.6 服务：
+使用 `vllm serve` 默认参数启动的 VL-1.6 服务：
 
 ```shell
 paddleocr doc_parser \
@@ -1760,7 +1750,7 @@ pipeline = PaddleOCRVL(
 
 此外，可通过 `vl_rec_api_model_name` 指定服务使用的模型名称，`vl_rec_api_key` 指定鉴权使用的 API key。
 
-使用 `vllm serve` 默认参数启动的 VL 1.6 服务：
+使用 `vllm serve` 默认参数启动的 VL-1.6 服务：
 
 ```python
 pipeline = PaddleOCRVL(
@@ -2360,7 +2350,7 @@ INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 </tr>
 </tbody>
 </table>
-<p>这五个字段省略或传 <code>null</code> 时采用产线配置。开启矫正后，页面方向置信度达到阈值，且任一形变角度达到对应阈值时，应用完整矫正。以下请求为单张图像开启形变矫正。</p>
+<p>对于版面形变矫正参数 <code>useLayoutDeform</code> 和四个 <code>layoutDeform*</code> 阈值，省略任一字段或传 <code>null</code> 时采用该字段对应的产线配置。开启矫正后，页面方向置信度达到阈值，且任一形变角度达到对应阈值时，应用完整矫正。以下请求为单张图像开启形变矫正。</p>
 <pre><code class="language-json">{
   "file": "https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/paddleocr_vl_demo.png",
   "fileType": 1,

@@ -5,7 +5,7 @@ comments: true
 # PaddleOCR-VL NVIDIA SM120 GPU 使用教程
 
 > INFO:
-> 除非另有说明，本教程中提到的 “PaddleOCR-VL” 均指 PaddleOCR-VL 系列模型（如 PaddleOCR-VL-1.6 等）；若特指 PaddleOCR-VL v1 版本，将另行明确标注。
+> 除非另有说明，本教程中提到的 “PaddleOCR-VL” 均指 PaddleOCR-VL 系列模型（如 PaddleOCR-VL-1.8）。特指 PaddleOCR-VL v1 时会明确标注。
 
 本教程适用于计算能力为 12.0（SM120）的 GPU，介绍本地 PaddlePaddle 推理和 CUDA 12.9 API 镜像的部署。GeForce RTX 50 系列和 RTX PRO Blackwell 型号属于这一范围。Blackwell 架构也包括其他计算能力的型号，例如 B200（10.0）、B300（10.3）和 GB10（12.1）。见 [NVIDIA GPU 计算能力表](https://developer.nvidia.com/cuda/gpus)。
 
@@ -60,8 +60,7 @@ docker run \
 
 如果您希望在无法连接互联网的环境中使用 PaddleOCR-VL，请将上述命令中的 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120`（镜像的大小约为 10 GB）更换为离线版本镜像 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120-offline`（镜像的大小约为 12 GB）。
 
-> NOTE:
-> 如果仓库尚未提供 3.8 的 SM120 产线镜像，请导入对应的本地 3.8 产线镜像并打上上述标签。测试 VL-1.8 时，请勿用 `latest` 镜像替代。
+在联网机器上使用 `docker pull` 拉取离线镜像，执行 `docker save` 导出，再到离线机器上使用 `docker load` 导入。
 
 ### 1.2 方法二：手动安装推理引擎和 PaddleOCR
 
@@ -107,7 +106,7 @@ python -m pip install -U "paddleocr[doc-parser]>=3.8.0,<3.9.0"
 | --- | --- | --- |
 | 官方 Docker 镜像 | 支持并提供步骤 | 请继续阅读本节的 3.1.1。 |
 | 通过 PaddleOCR CLI 安装依赖后启动 | 支持并提供步骤 | 请继续阅读本节的 3.1.2。 |
-| 直接使用推理加速框架启动 | 未验证 | 原生 vLLM 启动方式见[主教程](./PaddleOCR-VL.md#3-vlm)。 |
+| 直接使用推理加速框架启动 | 未验证 | [主教程的原生 vLLM 启动步骤](./PaddleOCR-VL.md#313) |
 
 启动 VLM 推理服务有以下两种方式，任选一种即可：
 
@@ -130,7 +129,7 @@ docker run \
     paddleocr genai_server --model_name PaddleOCR-VL-1.8-0.9B --host 0.0.0.0 --port 8118 --backend vllm
 ```
 
-如果您希望在无法连接互联网的环境中启动服务，请将上述命令中的 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0`更换为离线版本镜像 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0-offline`。
+如果您希望在无法连接互联网的环境中启动服务，请将上述命令中的 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0` 更换为离线版本镜像 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0-offline`。
 
 启动 vLLM 推理服务时，我们提供了一套默认参数设置。如果您有调整显存占用等更多参数的需求，可以自行配置更多参数。请参考 [3.3.1 服务端参数调整](./PaddleOCR-VL.md#331) 创建配置文件，然后将该文件挂载到容器中，并在启动服务的命令中使用 `backend_config` 指定配置文件，例如：
 
@@ -146,11 +145,7 @@ docker run \
 ```
 
 > TIP:
-> 标签后缀为 `latest-xxx` 的镜像对应最新版本。
-> 如果本地已经存在对应的 `latest` 镜像，但希望使用最新功能或修复，建议在继续使用前重新执行一次 `docker pull` 更新镜像。
-> 如果希望使用特定版本的 PaddleOCR 镜像，可以将标签中的 `latest` 替换为对应版本号：`paddleocr<major>.<minor>`。
-> 例如：
-> `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0-offline`
+> `paddleocr3.8-nvidia-gpu-vllm0.19.0` 对应 PaddleOCR 3.8 和 vLLM 0.19.0。带 `-offline` 后缀的镜像内置 VLM 识别模型，可在离线环境中启动。
 
 #### 3.1.2 方法二：通过 PaddleOCR CLI 安装和使用
 
@@ -232,7 +227,7 @@ paddleocr genai_server --model_name PaddleOCR-VL-1.8-0.9B --backend vllm --port 
 <a id="sm120-compose"></a>
 ### 4.1 方法一：使用 Docker Compose 部署
 
-使用 [`compose.yaml`](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/compose.yaml) 配合在线的 [`.env`](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env) 或离线的 [`.env.offline`](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env.offline)。如果已检出本分支，这三个文件都在 `deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/` 下。
+部署配置位于仓库的 `deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/` 目录。将 Compose 文件与在线或离线环境文件放在同一目录。 [Compose 文件](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/compose.yaml) · [在线 `.env`](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env) · [离线 `.env.offline`](https://github.com/PaddlePaddle/PaddleOCR/blob/{{PADDLEOCR_GITHUB_REF}}/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env.offline)
 
 两种配置都使用 SM120 专用的 CUDA 12.9 产线镜像，VLM 则与普通 NVIDIA GPU 共用 vLLM 0.19.0 镜像：
 
@@ -241,23 +236,21 @@ paddleocr genai_server --model_name PaddleOCR-VL-1.8-0.9B --backend vllm --port 
 | 在线（`.env`） | `paddleocr3.8-nvidia-gpu-sm120` | `paddleocr3.8-nvidia-gpu-vllm0.19.0` |
 | 离线（`.env.offline`） | `paddleocr3.8-nvidia-gpu-sm120-offline` | `paddleocr3.8-nvidia-gpu-vllm0.19.0-offline` |
 
-两个 VLM 镜像都可以直接拉取。如果仓库尚未提供对应的 SM120 产线标签，请导入匹配的本地产线镜像，并打上 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120`（在线）或 `ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120-offline`（离线）标签。可以单独拉取 VLM，不依赖产线镜像。
-
 在 `compose.yaml` 所在目录执行下列命令，产线 API 默认监听 **8080** 端口。
 
 ```shell
-# 在线：先拉取通用 VLM，再启动两个服务。
-docker compose pull paddleocr-vlm-server
+# 拉取在线产线和 VLM 镜像，再启动服务。
+docker compose pull
 docker compose up --pull missing
 ```
 
-离线部署时，先在联网机器上拉取离线 VLM，将两份离线镜像导出并传到目标机器，导入后再启动服务。
+离线部署时，先在联网机器上拉取两份离线镜像，用 `docker save` 导出并传到目标机器。在目标机器上用 `docker load` 导入后启动服务。
 
 ```shell
-# 在联网机器上执行：
-docker compose --env-file .env.offline pull paddleocr-vlm-server
+# 在联网机器上拉取两份离线镜像。
+docker compose --env-file .env.offline pull
 
-# 在目标机器导入两个离线镜像后执行：
+# 在目标机器导入两份离线镜像后启动。
 docker compose --env-file .env.offline up --pull never
 ```
 

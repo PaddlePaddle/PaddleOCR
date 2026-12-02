@@ -106,7 +106,7 @@ curl -fL https://huggingface.co/datasets/hf-internal-testing/transformers-synthe
     -o test.png
 ```
 
-默认从 Hugging Face 加载模型。访问受限时可以先通过 `hf auth login` 登录，或将 `PADDLEOCR_VL_MODEL` 指向上一步解压的本地模型目录。
+默认从 Hugging Face 加载模型。访问受限时可以先通过 `hf auth login` 登录，或将 `PADDLEOCR_VL_MODEL` 指向上文解压的本地模型目录。
 
 ```python
 import os
@@ -172,6 +172,7 @@ HPS 的 VL-1.8 Compose 配置启动两个 vLLM HTTP 前端。多页结果可以�
 
 3.8 镜像的端到端验证覆盖 A100 上的 HPS CPU 和 GPU 配置，以及 32 GB V100 上的通用 NVIDIA 在线和离线部署。使用 HPS 时，请确认驱动同时兼容 Triton 产线和 vLLM 容器。
 
+<a id="evaluation"></a>
 ## 评测结果
 
 以下结果来自模型卡。页面级评测开启了版面形变矫正，各基准使用对应的评测协议。
@@ -220,13 +221,13 @@ HPS 的 VL-1.8 Compose 配置启动两个 vLLM HTTP 前端。多页结果可以�
 
 ### 识别子能力
 
-内部评测使用各版本的识别模型，独立测量其表格、古籍、生僻字、文本行和文本检测能力。生僻字的 `1 − CER` 从 VL-1.6 的 47.92 提升至 **98.91**。
+内部评测使用各版本的识别模型，独立测量其表格、古籍、生僻字、文本行和文本检测能力。生僻字的 `1 − CER` 从 VL-1.6 的 47.92% 提升至 **98.91%**。
 
 <div align="center">
 <img src="https://raw.githubusercontent.com/cuicheng01/PaddleX_doc_images/a6882b5b65d8026d1a8afcd6a56aa70a71deb924/images/paddleocr_vl_1_8/inhouse_core.png" alt="表格、古籍、生僻字、文本行和文本检测内部评测" width="800" loading="lazy" />
 </div>
 
-CMLOCRBench 覆盖藏文、传统蒙古文、维吾尔语、哈萨克语、凉山规范彝文、朝鲜语、壮语和白语，共 2,088 页。VL-1.8 的宏平均 `1 − CER` 为 **0.868**，图中得分次高的系统为 0.703，VL-1.6 为 0.582。
+CMLOCRBench 覆盖藏文、传统蒙古文、维吾尔语、哈萨克语、凉山规范彝文、朝鲜语、壮语和白语，共 2,088 页。图中以小数表示宏平均 `1 − CER`。VL-1.8 得分为 **0.868**，次高得分为 0.703，VL-1.6 得分为 0.582。
 
 <div align="center">
 <img src="https://raw.githubusercontent.com/cuicheng01/PaddleX_doc_images/a6882b5b65d8026d1a8afcd6a56aa70a71deb924/images/paddleocr_vl_1_8/cmlocrbench.png" alt="CMLOCRBench 八种少数民族文字的整页 OCR 得分" width="800" loading="lazy" />
