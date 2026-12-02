@@ -112,6 +112,7 @@ plugins:
             PaddleOCR-VL: PaddleOCR-VL
             PaddleOCR-VL-1.5简介: PaddleOCR-VL-1.5 Introduction
             PaddleOCR-VL-1.6简介: PaddleOCR-VL-1.6 Introduction
+            PaddleOCR-VL-1.8简介: PaddleOCR-VL-1.8 Introduction
             PaddleOCR-VL简介: PaddleOCR-VL Introduction
             PaddleOCR-VL NVIDIA SM120 GPU 使用教程: PaddleOCR-VL NVIDIA SM120 GPU Usage Tutorial
             PaddleOCR-VL 昆仑芯 XPU 使用教程: PaddleOCR-VL Kunlunxin XPU Usage Tutorial
@@ -334,6 +335,7 @@ nav:
     - 使用教程: version3.x/pipeline_usage/PaddleOCR-VL.md
     - PaddleOCR-VL-1.5简介: version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.5.md
     - PaddleOCR-VL-1.6简介: version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.6.md
+    - PaddleOCR-VL-1.8简介: version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md
     - PaddleOCR-VL简介: version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL.md
     - PaddleOCR-VL NVIDIA SM120 GPU 使用教程: version3.x/pipeline_usage/PaddleOCR-VL-NVIDIA-Blackwell.md
     - PaddleOCR-VL 昆仑芯 XPU 使用教程: version3.x/pipeline_usage/PaddleOCR-VL-Kunlunxin-XPU.md
