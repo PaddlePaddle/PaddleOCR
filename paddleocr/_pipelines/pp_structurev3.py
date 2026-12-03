@@ -20,12 +20,13 @@ from .._utils.cli import (
     str2bool,
 )
 from .base import PaddleXPipelineWrapper, PipelineCLISubcommandExecutor
+from .ocr import _PPOCRV6_LANGS
 from .utils import create_config_from_structure
 from ._patch_layout_parsing import apply_patches as _apply_layout_parsing_patches
 
 _apply_layout_parsing_patches()
 
-_SUPPORTED_OCR_VERSIONS = ["PP-OCRv3", "PP-OCRv4", "PP-OCRv5"]
+_SUPPORTED_OCR_VERSIONS = ["PP-OCRv3", "PP-OCRv4", "PP-OCRv5", "PP-OCRv6"]
 
 
 class PPStructureV3(PaddleXPipelineWrapper):
@@ -640,6 +641,11 @@ class PPStructureV3(PaddleXPipelineWrapper):
             else:
                 # Unknown language specified
                 return None, None
+
+        if ppocr_version == "PP-OCRv6":
+            if lang in _PPOCRV6_LANGS:
+                return "PP-OCRv6_medium_det", "PP-OCRv6_medium_rec"
+            return None, None
 
         if ppocr_version == "PP-OCRv5":
             rec_lang, rec_model_name = None, None
