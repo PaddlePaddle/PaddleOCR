@@ -145,7 +145,8 @@ inputs = processor.apply_chat_template(
 ).to(device)
 
 with torch.inference_mode():
-    output = model.generate(**inputs, max_new_tokens=512)
+    # The checkpoint disables the KV cache by default; enabling it gives the same output, much faster.
+    output = model.generate(**inputs, max_new_tokens=512, use_cache=True)
 tokens = output[0, inputs["input_ids"].shape[-1]:].tolist()
 print(processor.decode(tokens, skip_special_tokens=True))
 ```

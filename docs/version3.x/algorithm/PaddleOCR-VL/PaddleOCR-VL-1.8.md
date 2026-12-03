@@ -145,7 +145,8 @@ inputs = processor.apply_chat_template(
 ).to(device)
 
 with torch.inference_mode():
-    output = model.generate(**inputs, max_new_tokens=512)
+    # 模型配置默认关闭 KV cache，开启后输出不变，解码速度明显提升。
+    output = model.generate(**inputs, max_new_tokens=512, use_cache=True)
 tokens = output[0, inputs["input_ids"].shape[-1]:].tolist()
 print(processor.decode(tokens, skip_special_tokens=True))
 ```
