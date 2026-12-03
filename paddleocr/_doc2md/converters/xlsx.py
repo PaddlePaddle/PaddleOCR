@@ -217,9 +217,20 @@ class XlsxConverter(BaseConverter):
                         for c in range(mr.min_col, mr.max_col + 1):
                             merge_map[(r, c)] = mr
 
-                # Trim surrounding empty rows/columns
+                formula_blocks = []
+                if extract_drawings:
+                    sheet_idx = list(wb.sheetnames).index(sname)
+                    formula_blocks = [
+                        f"\n$$\n{latex}\n$$"
+                        for latex in _extract_drawing_math(_zf, sheet_idx)
+                    ]
+
+                sheet_heading = f"## {sname}"
+                # A worksheet can contain drawing equations without any cells.
                 bounds = _find_data_bounds(ws, image_map, max_rows)
                 if bounds is None:
+                    if formula_blocks:
+                        sheets_md.append("\n".join([sheet_heading, *formula_blocks]))
                     continue
                 data_min_row, data_max_row, data_min_col, data_max_col = bounds
 
@@ -316,11 +327,7 @@ class XlsxConverter(BaseConverter):
 
                 table_html = "\n".join(html_parts)
 
-                sheet_parts = [f"## {sname}\n\n{table_html}"]
-                if extract_drawings:
-                    sheet_idx = list(wb.sheetnames).index(sname)
-                    for latex in _extract_drawing_math(_zf, sheet_idx):
-                        sheet_parts.append(f"\n$$\n{latex}\n$$")
+                sheet_parts = [f"{sheet_heading}\n\n{table_html}", *formula_blocks]
                 sheets_md.append("\n".join(sheet_parts))
 
         sheet_names = list(wb.sheetnames)
