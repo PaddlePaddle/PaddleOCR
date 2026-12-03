@@ -947,6 +947,8 @@ tar -xf opencv_contrib-4.7.0.tgz
 ```bash
 sudo apt-get update
 sudo apt-get install libfreetype6-dev libharfbuzz-dev
+# SLES/openSUSE
+sudo zypper install freetype2-devel harfbuzz-devel
 ```
 
 编译包含 FreeType 模块的 OpenCV 的步骤如下：

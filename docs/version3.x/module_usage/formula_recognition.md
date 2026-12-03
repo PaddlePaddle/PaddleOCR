@@ -403,6 +403,8 @@ MKL-DNN 缓存容量。
 ```shell
 sudo apt-get update
 sudo apt-get install libmagickwand-dev
+# SLES/openSUSE
+sudo zypper install ImageMagick-devel
 pip install tokenizers==0.19.1 imagesize ftfy Wand
 ```
 
