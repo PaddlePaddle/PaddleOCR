@@ -309,16 +309,16 @@ All four methods receive the same VL-1.8 page-level outputs. Timing covers only 
 
 ## Citation
 
-The technical report's arXiv ID and URL are pending.
+[PaddleOCR-VL-1.8 technical report (arXiv:2612.04209)](https://arxiv.org/abs/2612.04209)
 
 ```bibtex
-@misc{cui2026paddleocrvl18,
-  title = {{PaddleOCR-VL-1.8}: Higher Accuracy, Faster Inference and Broader Language Coverage for Document Parsing},
-  author = {Cheng Cui and Zhichao Liu and Yubo Zhang and Mengjie Wang and Changda Zhou and Yizhan Huang and Jiyu Zhuang and Yannian Fu and Qunyi Xie and Xiaolong Ma and Hongbin Zhang and Yi Yang and Lei Jia},
-  year = {2026},
-  eprint = {TODO},
-  archivePrefix = {arXiv},
-  primaryClass = {cs.CV},
-  url = {TODO}
+@misc{cui2026paddleocrvl18higheraccuracyfaster,
+      title={PaddleOCR-VL-1.8: Higher Accuracy, Faster Inference and Broader Language Coverage for Document Parsing},
+      author={Cheng Cui and Zhichao Liu and Yubo Zhang and Mengjie Wang and Jiyu Zhuang and Yizhan Huang and Changda Zhou and Yannian Fu and Qunyi Xie and Xiaolong Ma and Hongbin Zhang and Yi Yang and Lei Jia},
+      year={2026},
+      eprint={2612.04209},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.04209},
 }
 ```

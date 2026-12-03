@@ -67,7 +67,7 @@
 - **版面分析与零开销矫正**：全新 PP-DocLayoutV4 支持原生四点框与更精准的阅读顺序，单次前向即可同步输出几何形变参数，实现零额外开销自动矫正。
 - **首次支持 8 种少数民族文字**：覆盖藏、维、哈、蒙、壮、白、彝、朝鲜文，平均精度 86.8%（领先第二名 16.5 个百分点），全球首个原生支持传统蒙古文与凉山规范彝文。
 
-[Hugging Face 模型卡](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [使用指南](../docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)
+[技术报告](https://arxiv.org/abs/2612.04209) · [Hugging Face 模型卡](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [使用指南](../docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)
 
 <details>
 <summary><strong>🔥 2026.07.22: HPD-Parsing 新增上线</strong></summary>

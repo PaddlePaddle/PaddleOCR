@@ -310,16 +310,16 @@ CMLOCRBench 覆盖藏文、传统蒙古文、维吾尔语、哈萨克语、凉�
 
 ## 引用
 
-技术报告的 arXiv 编号和链接待补充。
+[PaddleOCR-VL-1.8 技术报告（arXiv:2612.04209）](https://arxiv.org/abs/2612.04209)
 
 ```bibtex
-@misc{cui2026paddleocrvl18,
-  title = {{PaddleOCR-VL-1.8}: Higher Accuracy, Faster Inference and Broader Language Coverage for Document Parsing},
-  author = {Cheng Cui and Zhichao Liu and Yubo Zhang and Mengjie Wang and Changda Zhou and Yizhan Huang and Jiyu Zhuang and Yannian Fu and Qunyi Xie and Xiaolong Ma and Hongbin Zhang and Yi Yang and Lei Jia},
-  year = {2026},
-  eprint = {TODO},
-  archivePrefix = {arXiv},
-  primaryClass = {cs.CV},
-  url = {TODO}
+@misc{cui2026paddleocrvl18higheraccuracyfaster,
+      title={PaddleOCR-VL-1.8: Higher Accuracy, Faster Inference and Broader Language Coverage for Document Parsing},
+      author={Cheng Cui and Zhichao Liu and Yubo Zhang and Mengjie Wang and Jiyu Zhuang and Yizhan Huang and Changda Zhou and Yannian Fu and Qunyi Xie and Xiaolong Ma and Hongbin Zhang and Yi Yang and Lei Jia},
+      year={2026},
+      eprint={2612.04209},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.04209},
 }
 ```

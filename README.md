@@ -68,7 +68,7 @@ English | [简体中文](./readme/README_cn.md) | [繁體中文](./readme/README
 - **Layout analysis and rectification with no extra model inference.** The new PP-DocLayoutV4 predicts quadrilateral boxes directly and improves reading order. The same forward pass also estimates page deformation for automatic rectification.
 - **First support for eight ethnic-minority scripts.** VL-1.8 covers Tibetan, Uyghur, Kazakh, Mongolian, Zhuang, Bai, Yi, and Korean, averaging 86.8% on CMLOCRBench and leading the runner-up by 16.5 percentage points. It is the world's first document parser with native support for both traditional Mongolian and Liangshan Standard Yi.
 
-[Hugging Face model card](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [Usage guide](docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md)
+[Technical report](https://arxiv.org/abs/2612.04209) · [Hugging Face model card](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [Usage guide](docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md)
 
 <details>
 <summary><strong>🔥 2026.07.22: HPD-Parsing is now available</strong></summary>
