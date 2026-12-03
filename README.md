@@ -14,7 +14,7 @@ English | [简体中文](./readme/README_cn.md) | [繁體中文](./readme/README
 
 [![PyPI Downloads](https://static.pepy.tech/badge/paddleocr)](https://pepy.tech/projects/paddleocr)
 [![Used by](https://img.shields.io/badge/Used%20by-6k%2B%20repositories-blue)](https://github.com/PaddlePaddle/PaddleOCR/network/dependents)
-![python](https://img.shields.io/badge/python-3.8~3.12-aff.svg)
+![python](https://img.shields.io/badge/python-3.9~3.13-aff.svg)
 ![os](https://img.shields.io/badge/os-linux%2C%20win%2C%20mac-pink.svg)
 ![hardware](https://img.shields.io/badge/hardware-cpu%2C%20gpu%2C%20xpu%2C%20npu-yellow.svg)
 
@@ -37,7 +37,7 @@ English | [简体中文](./readme/README_cn.md) | [繁體中文](./readme/README
 ### 📄 Intelligent Document Parsing (LLM-Ready)
 > *Transforming messy visuals into structured data for the LLM era.*
 
-* **SOTA Document VLM**: Featuring **PaddleOCR-VL-1.6 (0.9B)**, the industry's leading lightweight vision-language model for document parsing. It achieves 96.3% accuracy on OmniDocBench v1.6, leads in text, formula, and table recognition, and shows significantly enhanced capabilities in ancient documents, rare characters, seals, and charts, with structured outputs in **Markdown** and **JSON** formats.
+* **Document VLM**: **PaddleOCR-VL-1.8 (0.9B)** combines PP-DocLayoutV4 layout analysis with region-level recognition and multi-page post-processing. It converts PDFs and images into structured **Markdown** or **JSON**.
 * **Structure-Aware Conversion**: Powered by **PP-StructureV3**, seamlessly convert complex PDFs and images into **Markdown** or **JSON**. Unlike the PaddleOCR-VL series models, it provides more fine-grained coordinate information, including table cell coordinates, text coordinates, and more.
 * **Production-Ready Efficiency**: Achieve commercial-grade accuracy with an ultra-small footprint. Outperforms numerous closed-source solutions in public benchmarks while remaining resource-efficient for edge/cloud deployment.
 
@@ -62,10 +62,22 @@ English | [简体中文](./readme/README_cn.md) | [繁體中文](./readme/README
 
 ## 📣 Recent updates
 
-### 🔥 2026.07.22: HPD-Parsing is now available
+### 2026.12.03: PaddleOCR-VL-1.8 is now available
+
+- **New records in core benchmarks and long-tail recognition.** VL-1.8 scores 97.44% on OmniDocBench v1.6, ranks first on both Real5-OmniDocBench and Wild-OmniDocBench, and is the first to break 90% on MDPBench with a score of 91.02%. Rare-character recognition accuracy jumps from 47.92% to 98.91%.
+- **Layout analysis and rectification with no extra model inference.** The new PP-DocLayoutV4 predicts quadrilateral boxes directly and improves reading order. The same forward pass also estimates page deformation for automatic rectification.
+- **First support for eight ethnic-minority scripts.** VL-1.8 covers Tibetan, Uyghur, Kazakh, Mongolian, Zhuang, Bai, Yi, and Korean, averaging 86.8% on CMLOCRBench and leading the runner-up by 16.5 percentage points. It is the world's first document parser with native support for both traditional Mongolian and Liangshan Standard Yi.
+
+[Technical report](https://arxiv.org/abs/2612.04209) · [Hugging Face model card](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [Usage guide](docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md)
+
+<details>
+<summary><strong>🔥 2026.07.22: HPD-Parsing is now available</strong></summary>
+
 - **HPD-Parsing** is a lightweight vision-language model designed for high-throughput document parsing. It adopts a hierarchical parallel decoding paradigm and Progressive Multi-Token Prediction (P-MTP), achieving a peak throughput of 4,752 tokens/s on public benchmarks while maintaining competitive parsing accuracy.
 - HPD-Parsing supports both OpenAI-compatible serving and local inference through a customized vLLM runtime, making it suitable for document parsing scenarios with high demands on inference efficiency and deployment throughput.
 - See the [HPD-Parsing usage tutorial](https://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/HPD-Parsing.html) for environment setup, serving, and local inference instructions.
+
+</details>
 
 <details>
 <summary><strong>2026.06.11: Release of PaddleOCR 3.7.0</strong></summary>
