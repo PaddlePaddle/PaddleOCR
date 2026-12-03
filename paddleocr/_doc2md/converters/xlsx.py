@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from html import escape
 from io import BytesIO
 from pathlib import Path
 from typing import Optional
@@ -277,7 +278,10 @@ class XlsxConverter(BaseConverter):
                             try:
                                 hl = cell.hyperlink
                                 if hl and hl.target:
-                                    text = f'<a href="{hl.target}">{text}</a>'
+                                    href = hl.target
+                                    if hl.location and "#" not in href:
+                                        href += f"#{escape(hl.location, quote=True)}"
+                                    text = f'<a href="{href}">{text}</a>'
                             except Exception:
                                 pass
 
