@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../../version3.x/logo.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
   
@@ -1393,6 +1393,8 @@ You're not viewing the latest version.
       
         
       
+        
+      
     
     
     
@@ -1531,6 +1533,34 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PaddleOCR-VL-1.8 Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../algorithm/PaddleOCR-VL/PaddleOCR-VL.html" class="md-nav__link">
         
   
@@ -1566,7 +1596,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    PaddleOCR-VL NVIDIA Blackwell-Architecture GPUs Usage Tutorial
+    PaddleOCR-VL NVIDIA SM120 GPU Usage Tutorial
   
 
     
@@ -3340,6 +3370,34 @@ You're not viewing the latest version.
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="2. Supported Model List">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pp-doclayoutv4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PP-DocLayoutV4
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pp-doclayoutv2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PP-DocLayoutV2
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5493,6 +5551,34 @@ You're not viewing the latest version.
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="2. Supported Model List">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pp-doclayoutv4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PP-DocLayoutV4
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pp-doclayoutv2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PP-DocLayoutV2
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5616,7 +5702,29 @@ You're not viewing the latest version.
 <h2 id="1-overview">1. Overview<a class="headerlink" href="#1-overview" title="Permanent link">&para;</a></h2>
 <p>Layout analysis is a crucial component in document parsing systems. Its goal is to parse the overall layout of a document, accurately detecting various elements it contains (such as text paragraphs, headings, images, tables, formulas, etc.), and restoring the correct reading order of these elements. The performance of this module directly impacts the overall accuracy and usability of the document parsing system.</p>
 <h2 id="2-supported-model-list">2. Supported Model List<a class="headerlink" href="#2-supported-model-list" title="Permanent link">&para;</a></h2>
-<p>Currently, this module only supports the PP-DocLayoutV2 model. Structurally, PP-DocLayoutV2 is based on the layout detection model <a href="layout_detection.html">PP-DocLayout_plus-L</a> (built upon the RT-DETR-L model) and cascades a lightweight pointer network with 6 Transformer layers. The PP-DocLayout_plus-L component continues to perform layout detection, identifying different elements in document images (such as text, charts, images, formulas, paragraphs, abstracts, references, etc.), classifying them into predefined categories, and determining their positions within the document. The detected bounding boxes and class labels are then fed into the subsequent pointer network to sort the layout elements and obtain the correct reading order.</p>
+<p>PaddleOCR 3.8 supports PP-DocLayoutV4, PP-DocLayoutV3, and PP-DocLayoutV2.</p>
+<h3 id="pp-doclayoutv4">PP-DocLayoutV4<a class="headerlink" href="#pp-doclayoutv4" title="Permanent link">&para;</a></h3>
+<p>PP-DocLayoutV4 is the default layout analysis model in PaddleOCR-VL-1.8. It takes a page image and predicts element classes, quadrilateral boundaries, reading order, and page deformation in one forward pass.</p>
+<p>The model uses RT-DETR with an HGNetV2 backbone and a hybrid encoder (AIFI and FPN/PAN) to extract and fuse multi-scale features. Each Transformer decoder layer predicts element classes and quadrilaterals with its own heads. The deformation head uses encoder features to estimate page geometry.</p>
+<div align="center">
+<img src="https://cdn-uploads.huggingface.co/production/uploads/684ad4f6eb7d8ee8f6a92a3a/wrLCqIniwGMLoq1nObmAo.png" alt="PP-DocLayoutV4 architecture with layout detection, reading order, and deformation heads" width="800" loading="lazy" />
+</div>
+
+<ul>
+<li><strong>Quadrilateral localization.</strong> The model predicts the region center and four corner offsets to fit skewed regions in scanned or photographed documents.</li>
+<li><strong>D²RO reading order.</strong> The model predicts both immediate successors and page-wide precedence. The decoder uses local relations to keep the reading flow continuous within columns and global relations to order groups of elements.</li>
+<li><strong>Page deformation.</strong> The model estimates rotation, shear, and horizontal and vertical perspective coefficients. PaddleOCR-VL-1.8 can use these parameters to rectify crops before recognition. Rectification is off by default. Enable it with <code>use_layout_deform=True</code> in the pipeline.</li>
+</ul>
+<p>Training has two phases. The first trains localization and reading order. The second freezes those components and trains the deformation head on synthetically distorted pages.</p>
+<p>The model card reports about 52% lower per-page layout processing time than PP-DocLayoutV3 on the same A100. The end-to-end document parsing evaluation also includes updated recognition weights. <a href="https://huggingface.co/PaddlePaddle/PP-DocLayoutV4">Hugging Face model card</a> · <a href="../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.html#evaluation">PaddleOCR-VL-1.8 evaluation</a></p>
+<p>Choose the model format for your inference engine. <a href="https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayoutV4_infer.tar">Paddle static inference model</a> · <a href="https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors">Safetensors weights</a></p>
+<p>Run PP-DocLayoutV4 as a standalone model with the PaddleOCR CLI.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>paddleocr<span class="w"> </span>layout_detection<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>-i<span class="w"> </span>https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--model_name<span class="w"> </span>PP-DocLayoutV4
+</span></code></pre></div>
+<h3 id="pp-doclayoutv2">PP-DocLayoutV2<a class="headerlink" href="#pp-doclayoutv2" title="Permanent link">&para;</a></h3>
+<p>PP-DocLayoutV2 combines the RT-DETR-L layout detector <a href="layout_detection.html">PP-DocLayout_plus-L</a> with a lightweight pointer network that has six Transformer layers. The detector assigns classes and locations to document elements such as text, charts, images, formulas, paragraphs, abstracts, and references. The pointer network uses the detected boxes and classes to recover the reading order.</p>
 <div align="center">
 
 <img src="https://raw.githubusercontent.com/cuicheng01/PaddleX_doc_images/refs/heads/main/images/paddleocr_vl/methods/PP-DocLayoutV2.png" width="600"/>
@@ -5681,49 +5789,36 @@ You're not viewing the latest version.
 <p>❗ Before quick integration, please install the PaddleOCR wheel package. For detailed instructions, refer to <a href="../installation.html">PaddleOCR Local Installation Tutorial</a>。</p>
 </blockquote>
 <p>You can quickly try it out with a single command:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>paddleocr<span class="w"> </span>layout_detection<span class="w"> </span>-i<span class="w"> </span>https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg<span class="w"> </span>--model_name<span class="w"> </span>PP-DocLayoutV3
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>paddleocr<span class="w"> </span>layout_detection<span class="w"> </span>-i<span class="w"> </span>https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg<span class="w"> </span>--model_name<span class="w"> </span>PP-DocLayoutV3
 </span></code></pre></div>
 <p>The example above uses the <code>paddle_static</code> inference engine by default. To run it, first install PaddlePaddle by following <a href="../paddlepaddle_installation.html">PaddlePaddle Framework Installation</a>.</p>
 <p>If you choose <code>transformers</code> as the inference engine, make sure the Transformers environment is configured, and then run the following command:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>paddleocr<span class="w"> </span>layout_detection<span class="w"> </span>-i<span class="w"> </span>https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg<span class="w"> </span>--model_name<span class="w"> </span>PP-DocLayoutV3<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span>--engine<span class="w"> </span>transformers
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>paddleocr<span class="w"> </span>layout_detection<span class="w"> </span>-i<span class="w"> </span>https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg<span class="w"> </span>--model_name<span class="w"> </span>PP-DocLayoutV3<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span>--engine<span class="w"> </span>transformers
 </span></code></pre></div>
 <p>If you choose <code>onnxruntime</code> as the inference engine, make sure the ONNX Runtime environment is configured, and then run the following command:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>paddleocr<span class="w"> </span>layout_detection<span class="w"> </span>-i<span class="w"> </span>https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg<span class="w"> </span>--model_name<span class="w"> </span>PP-DocLayoutV3<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span>--engine<span class="w"> </span>onnxruntime
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>paddleocr<span class="w"> </span>layout_detection<span class="w"> </span>-i<span class="w"> </span>https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg<span class="w"> </span>--model_name<span class="w"> </span>PP-DocLayoutV3<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span>--engine<span class="w"> </span>onnxruntime
 </span></code></pre></div>
 <p>In most scenarios, the default <code>paddle_static</code> inference engine delivers better inference performance and is the recommended first choice.</p>
 <p><b>Note: </b>The official models would be download from HuggingFace by default. If can't access to HuggingFace, please set the environment variable <code>PADDLE_PDX_MODEL_SOURCE="BOS"</code> to change the model source to BOS. In the future, more model sources will be supported.</p>
 <p>You can also integrate the model inference from the layout area detection module into your project. Before running the following code, please download <a href="https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg">Example Image</a> Go to the local area.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">paddleocr</span><span class="w"> </span><span class="kn">import</span> <span class="n">LayoutDetection</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">LayoutDetection</span><span class="p">(</span><span class="n">model_name</span><span class="o">=</span><span class="s2">"PP-DocLayoutV2"</span><span class="p">)</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">output</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"layout.jpg"</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">layout_nms</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">output</span><span class="p">:</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">res</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">res</span><span class="o">.</span><span class="n">save_to_img</span><span class="p">(</span><span class="n">save_path</span><span class="o">=</span><span class="s2">"./output/"</span><span class="p">)</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">res</span><span class="o">.</span><span class="n">save_to_json</span><span class="p">(</span><span class="n">save_path</span><span class="o">=</span><span class="s2">"./output/res.json"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">paddleocr</span><span class="w"> </span><span class="kn">import</span> <span class="n">LayoutDetection</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">LayoutDetection</span><span class="p">(</span><span class="n">model_name</span><span class="o">=</span><span class="s2">"PP-DocLayoutV2"</span><span class="p">)</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">output</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"layout.jpg"</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">layout_nms</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">output</span><span class="p">:</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">res</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">res</span><span class="o">.</span><span class="n">save_to_img</span><span class="p">(</span><span class="n">save_path</span><span class="o">=</span><span class="s2">"./output/"</span><span class="p">)</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">res</span><span class="o">.</span><span class="n">save_to_json</span><span class="p">(</span><span class="n">save_path</span><span class="o">=</span><span class="s2">"./output/res.json"</span><span class="p">)</span>
 </span></code></pre></div>
 <p>The example above uses the <code>paddle_static</code> inference engine by default. To run it, first install PaddlePaddle by following <a href="../paddlepaddle_installation.html">PaddlePaddle Framework Installation</a>.</p>
 <p>If you choose <code>transformers</code> as the inference engine, make sure the Transformers environment is configured, and then run the following code:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">paddleocr</span><span class="w"> </span><span class="kn">import</span> <span class="n">LayoutDetection</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">LayoutDetection</span><span class="p">(</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">model_name</span><span class="o">=</span><span class="s2">"PP-DocLayoutV2"</span><span class="p">,</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">engine</span><span class="o">=</span><span class="s2">"transformers"</span><span class="p">,</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">)</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">output</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"layout.jpg"</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">layout_nms</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">output</span><span class="p">:</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">res</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">res</span><span class="o">.</span><span class="n">save_to_img</span><span class="p">(</span><span class="n">save_path</span><span class="o">=</span><span class="s2">"./output/"</span><span class="p">)</span>
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">res</span><span class="o">.</span><span class="n">save_to_json</span><span class="p">(</span><span class="n">save_path</span><span class="o">=</span><span class="s2">"./output/res.json"</span><span class="p">)</span>
-</span></code></pre></div>
-<p>If you choose <code>onnxruntime</code> as the inference engine, make sure the ONNX Runtime environment is configured, and then run the following code:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">paddleocr</span><span class="w"> </span><span class="kn">import</span> <span class="n">LayoutDetection</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">LayoutDetection</span><span class="p">(</span>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">model_name</span><span class="o">=</span><span class="s2">"PP-DocLayoutV2"</span><span class="p">,</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">engine</span><span class="o">=</span><span class="s2">"onnxruntime"</span><span class="p">,</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">engine</span><span class="o">=</span><span class="s2">"transformers"</span><span class="p">,</span>
 </span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">)</span>
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">output</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"layout.jpg"</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">layout_nms</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">output</span><span class="p">:</span>
@@ -5731,10 +5826,23 @@ You're not viewing the latest version.
 </span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="n">res</span><span class="o">.</span><span class="n">save_to_img</span><span class="p">(</span><span class="n">save_path</span><span class="o">=</span><span class="s2">"./output/"</span><span class="p">)</span>
 </span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="n">res</span><span class="o">.</span><span class="n">save_to_json</span><span class="p">(</span><span class="n">save_path</span><span class="o">=</span><span class="s2">"./output/res.json"</span><span class="p">)</span>
 </span></code></pre></div>
+<p>If you choose <code>onnxruntime</code> as the inference engine, make sure the ONNX Runtime environment is configured, and then run the following code:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">paddleocr</span><span class="w"> </span><span class="kn">import</span> <span class="n">LayoutDetection</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">LayoutDetection</span><span class="p">(</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="n">model_name</span><span class="o">=</span><span class="s2">"PP-DocLayoutV2"</span><span class="p">,</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="n">engine</span><span class="o">=</span><span class="s2">"onnxruntime"</span><span class="p">,</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">)</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">output</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"layout.jpg"</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">layout_nms</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">output</span><span class="p">:</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">res</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">res</span><span class="o">.</span><span class="n">save_to_img</span><span class="p">(</span><span class="n">save_path</span><span class="o">=</span><span class="s2">"./output/"</span><span class="p">)</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="n">res</span><span class="o">.</span><span class="n">save_to_json</span><span class="p">(</span><span class="n">save_path</span><span class="o">=</span><span class="s2">"./output/res.json"</span><span class="p">)</span>
+</span></code></pre></div>
 <p>In most scenarios, the default <code>paddle_static</code> inference engine delivers better inference performance and is the recommended first choice.</p>
 <p>If you want to use the trained model with the <code>paddle_dynamic</code> or <code>transformers</code> engine, refer to the <a href="#42-weight-conversion">Weight Conversion</a> section in the <a href="#4-inference-engine">Inference Engine</a> section below to convert the model from the <code>pdparams</code> format to the <code>safetensors</code> format using PaddleX.</p>
 <p>After running, the result obtained is:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="o">{</span><span class="s1">'res'</span>:<span class="w"> </span><span class="o">{</span><span class="s1">'input_path'</span>:<span class="w"> </span><span class="s1">'layout.jpg'</span>,<span class="w"> </span><span class="s1">'page_index'</span>:<span class="w"> </span>None,<span class="w"> </span><span class="s1">'boxes'</span>:<span class="w"> </span><span class="o">[{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">7</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'figure_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9764086604118347,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">34</span>.227077,<span class="w"> </span><span class="m">19</span>.217348,<span class="w"> </span><span class="m">362</span>.48834,<span class="w"> </span><span class="m">80</span>.243195<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">21</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'table'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9881672263145447,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">73</span>.759026,<span class="w"> </span><span class="m">105</span>.72034,<span class="w"> </span><span class="m">322</span>.67398,<span class="w"> </span><span class="m">298</span>.82642<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'paragraph_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9405199885368347,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">35</span>.089825,<span class="w"> </span><span class="m">330</span>.67575,<span class="w"> </span><span class="m">144</span>.06467,<span class="w"> </span><span class="m">346</span>.7406<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">22</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'text'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9889925122261047,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">33</span>.540825,<span class="w"> </span><span class="m">349</span>.37204,<span class="w"> </span><span class="m">363</span>.5848,<span class="w"> </span><span class="m">615</span>.04504<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'paragraph_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9430180788040161,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">35</span>.032074,<span class="w"> </span><span class="m">627</span>.2185,<span class="w"> </span><span class="m">188</span>.24695,<span class="w"> </span><span class="m">643</span>.66693<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">22</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'text'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.988863468170166,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">33</span>.72388,<span class="w"> </span><span class="m">646</span>.5885,<span class="w"> </span><span class="m">363</span>.05005,<span class="w"> </span><span class="m">852</span>.60236<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">7</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'figure_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9749509692192078,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">385</span>.14465,<span class="w"> </span><span class="m">19</span>.341825,<span class="w"> </span><span class="m">715</span>.4594,<span class="w"> </span><span class="m">78</span>.739395<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">21</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'table'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9876241683959961,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">436</span>.68512,<span class="w"> </span><span class="m">105</span>.67539,<span class="w"> </span><span class="m">664</span>.1041,<span class="w"> </span><span class="m">314</span>.0018<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">22</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'text'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9878363013267517,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">385</span>.06494,<span class="w"> </span><span class="m">345</span>.74847,<span class="w"> </span><span class="m">715</span>.173,<span class="w"> </span><span class="m">463</span>.18677<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'paragraph_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.951842725276947,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">386</span>.3095,<span class="w"> </span><span class="m">476</span>.34277,<span class="w"> </span><span class="m">703</span>.0732,<span class="w"> </span><span class="m">493</span>.00302<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">22</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'text'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9884033799171448,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">385</span>.1237,<span class="w"> </span><span class="m">496</span>.70123,<span class="w"> </span><span class="m">716</span>.09717,<span class="w"> </span><span class="m">702</span>.33386<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'paragraph_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.940105676651001,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">386</span>.66754,<span class="w"> </span><span class="m">715</span>.5732,<span class="w"> </span><span class="m">527</span>.5737,<span class="w"> </span><span class="m">731</span>.77826<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">22</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'text'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9876392483711243,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">384</span>.9688,<span class="w"> </span><span class="m">734</span>.457,<span class="w"> </span><span class="m">715</span>.63086,<span class="w"> </span><span class="m">853</span>.71<span class="o">]}]}}</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="o">{</span><span class="s1">'res'</span>:<span class="w"> </span><span class="o">{</span><span class="s1">'input_path'</span>:<span class="w"> </span><span class="s1">'layout.jpg'</span>,<span class="w"> </span><span class="s1">'page_index'</span>:<span class="w"> </span>None,<span class="w"> </span><span class="s1">'boxes'</span>:<span class="w"> </span><span class="o">[{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">7</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'figure_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9764086604118347,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">34</span>.227077,<span class="w"> </span><span class="m">19</span>.217348,<span class="w"> </span><span class="m">362</span>.48834,<span class="w"> </span><span class="m">80</span>.243195<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">21</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'table'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9881672263145447,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">73</span>.759026,<span class="w"> </span><span class="m">105</span>.72034,<span class="w"> </span><span class="m">322</span>.67398,<span class="w"> </span><span class="m">298</span>.82642<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'paragraph_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9405199885368347,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">35</span>.089825,<span class="w"> </span><span class="m">330</span>.67575,<span class="w"> </span><span class="m">144</span>.06467,<span class="w"> </span><span class="m">346</span>.7406<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">22</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'text'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9889925122261047,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">33</span>.540825,<span class="w"> </span><span class="m">349</span>.37204,<span class="w"> </span><span class="m">363</span>.5848,<span class="w"> </span><span class="m">615</span>.04504<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'paragraph_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9430180788040161,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">35</span>.032074,<span class="w"> </span><span class="m">627</span>.2185,<span class="w"> </span><span class="m">188</span>.24695,<span class="w"> </span><span class="m">643</span>.66693<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">22</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'text'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.988863468170166,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">33</span>.72388,<span class="w"> </span><span class="m">646</span>.5885,<span class="w"> </span><span class="m">363</span>.05005,<span class="w"> </span><span class="m">852</span>.60236<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">7</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'figure_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9749509692192078,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">385</span>.14465,<span class="w"> </span><span class="m">19</span>.341825,<span class="w"> </span><span class="m">715</span>.4594,<span class="w"> </span><span class="m">78</span>.739395<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">21</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'table'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9876241683959961,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">436</span>.68512,<span class="w"> </span><span class="m">105</span>.67539,<span class="w"> </span><span class="m">664</span>.1041,<span class="w"> </span><span class="m">314</span>.0018<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">22</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'text'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9878363013267517,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">385</span>.06494,<span class="w"> </span><span class="m">345</span>.74847,<span class="w"> </span><span class="m">715</span>.173,<span class="w"> </span><span class="m">463</span>.18677<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'paragraph_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.951842725276947,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">386</span>.3095,<span class="w"> </span><span class="m">476</span>.34277,<span class="w"> </span><span class="m">703</span>.0732,<span class="w"> </span><span class="m">493</span>.00302<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">22</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'text'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9884033799171448,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">385</span>.1237,<span class="w"> </span><span class="m">496</span>.70123,<span class="w"> </span><span class="m">716</span>.09717,<span class="w"> </span><span class="m">702</span>.33386<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">17</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'paragraph_title'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.940105676651001,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">386</span>.66754,<span class="w"> </span><span class="m">715</span>.5732,<span class="w"> </span><span class="m">527</span>.5737,<span class="w"> </span><span class="m">731</span>.77826<span class="o">]}</span>,<span class="w"> </span><span class="o">{</span><span class="s1">'cls_id'</span>:<span class="w"> </span><span class="m">22</span>,<span class="w"> </span><span class="s1">'label'</span>:<span class="w"> </span><span class="s1">'text'</span>,<span class="w"> </span><span class="s1">'score'</span>:<span class="w"> </span><span class="m">0</span>.9876392483711243,<span class="w"> </span><span class="s1">'coordinate'</span>:<span class="w"> </span><span class="o">[</span><span class="m">384</span>.9688,<span class="w"> </span><span class="m">734</span>.457,<span class="w"> </span><span class="m">715</span>.63086,<span class="w"> </span><span class="m">853</span>.71<span class="o">]}]}}</span>
 </span></code></pre></div>
 <p>The meanings of the parameters are as follows:</p>
 <ul>
@@ -6352,10 +6460,10 @@ If set to <code>None</code>, the instantiation value is used; otherwise, this pa
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["announce.dismiss", "content.tooltips", "content.code.copy", "content.tabs.link", "content.footnote.tooltips", "content.action.edit", "content.action.view", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "navigation.footer", "navigation.indexes", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["announce.dismiss", "content.tooltips", "content.code.copy", "content.tabs.link", "content.footnote.tooltips", "content.action.edit", "content.action.view", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "navigation.footer", "navigation.indexes", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../javascripts/katex.js"></script>
       

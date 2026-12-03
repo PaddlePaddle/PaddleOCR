@@ -29,18 +29,18 @@
       
       
       <link rel="icon" href="../logo.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>PaddleOCR-VL NVIDIA Blackwell 架构 GPU 使用教程 - PaddleOCR 文档</title>
+        <title>PaddleOCR-VL NVIDIA SM120 GPU 使用教程 - PaddleOCR 文档</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
   
@@ -182,7 +182,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#paddleocr-vl-nvidia-blackwell-gpu" class="md-skip">
+        <a href="#paddleocr-vl-nvidia-sm120-gpu" class="md-skip">
           跳转至
         </a>
       
@@ -233,7 +233,7 @@ You're not viewing the latest version.
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              PaddleOCR-VL NVIDIA Blackwell 架构 GPU 使用教程
+              PaddleOCR-VL NVIDIA SM120 GPU 使用教程
             
           </span>
         </div>
@@ -1395,6 +1395,8 @@ You're not viewing the latest version.
       
         
       
+        
+      
     
     
     
@@ -1534,6 +1536,34 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PaddleOCR-VL-1.8简介
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../algorithm/PaddleOCR-VL/PaddleOCR-VL.html" class="md-nav__link">
         
   
@@ -1578,7 +1608,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    PaddleOCR-VL NVIDIA Blackwell 架构 GPU 使用教程
+    PaddleOCR-VL NVIDIA SM120 GPU 使用教程
   
 
     
@@ -1596,7 +1626,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    PaddleOCR-VL NVIDIA Blackwell 架构 GPU 使用教程
+    PaddleOCR-VL NVIDIA SM120 GPU 使用教程
   
 
     
@@ -5890,22 +5920,14 @@ You're not viewing the latest version.
 
 
 <!-- Page content -->
-<h1 id="paddleocr-vl-nvidia-blackwell-gpu">PaddleOCR-VL NVIDIA Blackwell 架构 GPU 使用教程<a class="headerlink" href="#paddleocr-vl-nvidia-blackwell-gpu" title="Permanent link">&para;</a></h1>
+<h1 id="paddleocr-vl-nvidia-sm120-gpu">PaddleOCR-VL NVIDIA SM120 GPU 使用教程<a class="headerlink" href="#paddleocr-vl-nvidia-sm120-gpu" title="Permanent link">&para;</a></h1>
 <div class="admonition info">
 <p class="admonition-title">Info</p>
 <p>
-除非另有说明，本教程中提到的 “PaddleOCR-VL” 均指 PaddleOCR-VL 系列模型（如 PaddleOCR-VL-1.6 等）；若特指 PaddleOCR-VL v1 版本，将另行明确标注。</p>
+除非另有说明，本教程中提到的 “PaddleOCR-VL” 均指 PaddleOCR-VL 系列模型（如 PaddleOCR-VL-1.8）。特指 PaddleOCR-VL v1 时会明确标注。</p>
 </div>
-<p>本教程是 PaddleOCR-VL 在 NVIDIA Blackwell 架构 GPU 上的使用指南，涵盖了从本地运行环境准备到服务化部署的完整流程。</p>
-<p>NVIDIA Blackwell 架构 GPU 包括但不限于以下几种：</p>
-<ul>
-<li>RTX 5090</li>
-<li>RTX 5080</li>
-<li>RTX 5070、RTX 5070 Ti</li>
-<li>RTX 5060、RTX 5060 Ti</li>
-<li>RTX 5050</li>
-</ul>
-<p>目前 PaddleOCR-VL 已在 RTX 5070 上完成精度、速度验证；鉴于硬件环境的多样性，其他 NVIDIA Blackwell 架构 GPU 的兼容性尚未验证。我们诚挚欢迎社区用户在不同硬件上进行测试并反馈您的运行结果。</p>
+<p>本教程适用于计算能力为 12.0（SM120）的 GPU，介绍本地 PaddlePaddle 推理和 CUDA 12.9 API 镜像的部署。GeForce RTX 50 系列和 RTX PRO Blackwell 型号属于这一范围。Blackwell 架构也包括其他计算能力的型号，例如 B200（10.0）、B300（10.3）和 GB10（12.1）。见 <a href="https://developer.nvidia.com/cuda/gpus">NVIDIA GPU 计算能力表</a>。</p>
+<p>此前的 PaddleOCR-VL 精度与速度验证使用 RTX 5070。vLLM 服务使用统一的 NVIDIA VLM 镜像。</p>
 <p>教程开始前，<strong>请确认您的 NVIDIA 驱动支持 CUDA 12.9 或以上版本</strong>。</p>
 <h2 id="_1">本硬件支持的使用目标<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>请在本硬件教程中按下表继续阅读。</p>
@@ -5981,20 +6003,12 @@ You're not viewing the latest version.
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--gpus<span class="w"> </span>all<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span>--network<span class="w"> </span>host<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span>--user<span class="w"> </span>root<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:latest-nvidia-gpu-sm120<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span>/bin/bash
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 在容器中调用 PaddleOCR CLI 或 Python API</span>
 </span></code></pre></div>
-<p>如果您希望在无法连接互联网的环境中使用 PaddleOCR-VL，请将上述命令中的 <code>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:latest-nvidia-gpu-sm120</code>（镜像的大小约为 10 GB）更换为离线版本镜像 <code>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:latest-nvidia-gpu-sm120-offline</code>（镜像的大小约为 12 GB）。</p>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>
-标签后缀为 <code>latest-xxx</code> 的镜像对应最新版本。
-如果本地已经存在对应的 <code>latest</code> 镜像，但希望使用最新功能或修复，建议在继续使用前重新执行一次 <code>docker pull</code> 更新镜像。
-如果希望使用特定版本的 PaddleOCR 镜像，可以将标签中的 <code>latest</code> 替换为对应版本号：<code>paddleocr&lt;major&gt;.&lt;minor&gt;</code>。
-例如：
-<code>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.3-nvidia-gpu-sm120-offline</code></p>
-</div>
+<p>如果您希望在无法连接互联网的环境中使用 PaddleOCR-VL，请将上述命令中的 <code>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120</code>（镜像的大小约为 10 GB）更换为离线版本镜像 <code>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-vl:paddleocr3.8-nvidia-gpu-sm120-offline</code>（镜像的大小约为 12 GB）。</p>
+<p>在联网机器上使用 <code>docker pull</code> 拉取离线镜像，执行 <code>docker save</code> 导出，再到离线机器上使用 <code>docker load</code> 导入。</p>
 <h3 id="12-paddleocr">1.2 方法二：手动安装推理引擎和 PaddleOCR<a class="headerlink" href="#12-paddleocr" title="Permanent link">&para;</a></h3>
 <p>如果您无法使用 Docker，也可以手动安装推理引擎和 PaddleOCR。本文档验证过的 Python 版本范围为 3.9–3.13。</p>
 <p>本教程提供 PaddlePaddle 安装步骤；若需使用 Transformers 等其他推理引擎，请参考 <a href="PaddleOCR-VL.html#manual-install-inference-engine-and-paddleocr">主教程第 1.2 节</a>。</p>
@@ -6007,7 +6021,7 @@ You're not viewing the latest version.
 <p>执行如下命令完成安装：</p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 注意这里安装的是 cu129 的 PaddlePaddle</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>paddlepaddle-gpu<span class="o">==</span><span class="m">3</span>.2.1<span class="w"> </span>-i<span class="w"> </span>https://www.paddlepaddle.org.cn/packages/stable/cu129/
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-U<span class="w"> </span><span class="s2">"paddleocr[doc-parser]"</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-U<span class="w"> </span><span class="s2">"paddleocr[doc-parser]&gt;=3.8.0,&lt;3.9.0"</span>
 </span></code></pre></div>
 <blockquote>
 <p><strong>请注意安装 3.2.1 及以上版本的飞桨框架。</strong></p>
@@ -6015,7 +6029,7 @@ You're not viewing the latest version.
 <h2 id="2">2. 快速开始<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
 <p>请参考 <a href="PaddleOCR-VL.html#2">PaddleOCR-VL 使用教程 - 2. 快速开始</a>。</p>
 <h2 id="3-vlm">3. 使用 VLM 推理服务<a class="headerlink" href="#3-vlm" title="Permanent link">&para;</a></h2>
-<p>本节介绍如何通过 VLM 推理服务接入专用后端。对于当前硬件，这通常用于提升默认配置下的推理性能，以更好满足生产需求。在当前硬件文档中，示例使用 vLLM 和 SGLang 作为 VLM 推理服务后端。</p>
+<p>本节介绍如何在 SM120 GPU 上启动 vLLM 推理服务。</p>
 <h3 id="31-vlm">3.1 启动 VLM 推理服务<a class="headerlink" href="#31-vlm" title="Permanent link">&para;</a></h3>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
@@ -6045,7 +6059,7 @@ You're not viewing the latest version.
 <tr>
 <td>直接使用推理加速框架启动</td>
 <td>未验证</td>
-<td>当前硬件可通过 vLLM 或 SGLang 后端启动 VLM 推理服务，但尚未验证直接使用原生框架启动的路径。</td>
+<td><a href="PaddleOCR-VL.html#313">主教程的原生 vLLM 启动步骤</a></td>
 </tr>
 </tbody>
 </table>
@@ -6065,10 +6079,10 @@ You're not viewing the latest version.
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span>-it<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span>--gpus<span class="w"> </span>all<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span>--network<span class="w"> </span>host<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:latest-nvidia-gpu-sm120<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>paddleocr<span class="w"> </span>genai_server<span class="w"> </span>--model_name<span class="w"> </span>PaddleOCR-VL-1.6-0.9B<span class="w"> </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span>--port<span class="w"> </span><span class="m">8118</span><span class="w"> </span>--backend<span class="w"> </span>vllm
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>paddleocr<span class="w"> </span>genai_server<span class="w"> </span>--model_name<span class="w"> </span>PaddleOCR-VL-1.8-0.9B<span class="w"> </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span>--port<span class="w"> </span><span class="m">8118</span><span class="w"> </span>--backend<span class="w"> </span>vllm
 </span></code></pre></div>
-<p>如果您希望在无法连接互联网的环境中启动服务，请将上述命令中的 <code>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:latest-nvidia-gpu-sm120</code>（镜像的大小约为 13 GB）更换为离线版本镜像 <code>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:latest-nvidia-gpu-sm120-offline</code>（镜像的大小约为 15 GB）。</p>
+<p>如果您希望在无法连接互联网的环境中启动服务，请将上述命令中的 <code>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0</code> 更换为离线版本镜像 <code>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0-offline</code>。</p>
 <p>启动 vLLM 推理服务时，我们提供了一套默认参数设置。如果您有调整显存占用等更多参数的需求，可以自行配置更多参数。请参考 <a href="PaddleOCR-VL.html#331">3.3.1 服务端参数调整</a> 创建配置文件，然后将该文件挂载到容器中，并在启动服务的命令中使用 <code>backend_config</code> 指定配置文件，例如：</p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span>run<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span>-it<span class="w"> </span><span class="se">\</span>
@@ -6076,17 +6090,13 @@ You're not viewing the latest version.
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>--gpus<span class="w"> </span>all<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span>--network<span class="w"> </span>host<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span>-v<span class="w"> </span>./vllm_config.yml:/tmp/vllm_config.yml<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:latest-nvidia-gpu-sm120<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span>paddleocr<span class="w"> </span>genai_server<span class="w"> </span>--model_name<span class="w"> </span>PaddleOCR-VL-1.6-0.9B<span class="w"> </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span>--port<span class="w"> </span><span class="m">8118</span><span class="w"> </span>--backend<span class="w"> </span>vllm<span class="w"> </span>--backend_config<span class="w"> </span>/tmp/vllm_config.yml
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.8-nvidia-gpu-vllm0.19.0<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span>paddleocr<span class="w"> </span>genai_server<span class="w"> </span>--model_name<span class="w"> </span>PaddleOCR-VL-1.8-0.9B<span class="w"> </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span>--port<span class="w"> </span><span class="m">8118</span><span class="w"> </span>--backend<span class="w"> </span>vllm<span class="w"> </span>--backend_config<span class="w"> </span>/tmp/vllm_config.yml
 </span></code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>
-标签后缀为 <code>latest-xxx</code> 的镜像对应最新版本。
-如果本地已经存在对应的 <code>latest</code> 镜像，但希望使用最新功能或修复，建议在继续使用前重新执行一次 <code>docker pull</code> 更新镜像。
-如果希望使用特定版本的 PaddleOCR 镜像，可以将标签中的 <code>latest</code> 替换为对应版本号：<code>paddleocr&lt;major&gt;.&lt;minor&gt;</code>。
-例如：
-<code>ccr-2vdh3abv-pub.cnc.bj.baidubce.com/paddlepaddle/paddleocr-genai-vllm-server:paddleocr3.3-nvidia-gpu-sm120-offline</code></p>
+<code>paddleocr3.8-nvidia-gpu-vllm0.19.0</code> 对应 PaddleOCR 3.8 和 vLLM 0.19.0。带 <code>-offline</code> 后缀的镜像内置 VLM 识别模型，可在离线环境中启动。</p>
 </div>
 <h4 id="312-paddleocr-cli">3.1.2 方法二：通过 PaddleOCR CLI 安装和使用<a class="headerlink" href="#312-paddleocr-cli" title="Permanent link">&para;</a></h4>
 <p>由于推理加速框架可能与当前环境中的包存在依赖冲突，建议在虚拟环境中安装：</p>
@@ -6096,24 +6106,24 @@ You're not viewing the latest version.
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># 激活环境</span>
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">source</span><span class="w"> </span>.venv_vlm/bin/activate
 </span></code></pre></div>
-<p>vLLM 和 SGLang 依赖 FlashAttention，而安装 FlashAttention 时可能需要使用 nvcc 等 CUDA 编译工具。如果您的环境中没有这些工具（例如在使用 <code>paddleocr-vl</code> 镜像），可以从 <a href="https://github.com/mjun0812/flash-attention-prebuild-wheels">此仓库</a> 获取 FlashAttention 的预编译版本（要求 2.8.3 版本），先安装预编译包，再执行后续命令。例如，在 <code>paddleocr-vl</code> 镜像中，执行 <code>python -m pip install https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.3.14/flash_attn-2.8.3+cu128torch2.8-cp310-cp310-linux_x86_64.whl</code>。对于 FastDeploy，无需执行此步骤。</p>
+<p>下面的统一 vLLM 安装方式使用 CUDA 12.9，需要 Python 3.10–3.13。</p>
 <p>安装 PaddleOCR 及推理加速服务依赖，以 vLLM 为例：</p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># 安装 PaddleOCR</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"paddleocr[doc-parser]"</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>paddleocr
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># 安装推理加速服务依赖</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>paddleocr<span class="w"> </span>install_genai_server_deps<span class="w"> </span>vllm
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">PIP_EXTRA_INDEX_URL</span><span class="o">=</span>https://download.pytorch.org/whl/cu129<span class="w"> </span>paddleocr<span class="w"> </span>install_genai_server_deps<span class="w"> </span>vllm
 </span></code></pre></div>
 <p><code>paddleocr install_genai_server_deps</code> 命令用法：</p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>paddleocr<span class="w"> </span>install_genai_server_deps<span class="w"> </span>&lt;推理加速框架名称&gt;
 </span></code></pre></div>
-<p>当前支持的框架名称为 <code>vllm</code> 和 <code>sglang</code>，分别对应 vLLM 和 SGLang。</p>
+<p>本教程使用 <code>vllm</code> 后端。</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>
-目前 vLLM 和 SGLang 与 Transformers 引擎所需的 transformers 库版本存在冲突，因此同一环境中无法同时安装 Transformers 引擎与 vLLM 或 SGLang。如果使用 Transformers + vLLM 或 Transformers + SGLang 的推理方式，请将版面分析模型和 VLM 服务部署在不同环境中。</p>
+如果版面分析使用 Transformers，请为版面分析和 vLLM 服务使用独立的 Python 环境。</p>
 </div>
 <p>安装完成后，可通过 <code>paddleocr genai_server</code> 命令启动服务：</p>
-<div class="language-shell highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>paddleocr<span class="w"> </span>genai_server<span class="w"> </span>--model_name<span class="w"> </span>PaddleOCR-VL-1.6-0.9B<span class="w"> </span>--backend<span class="w"> </span>vllm<span class="w"> </span>--port<span class="w"> </span><span class="m">8118</span>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>paddleocr<span class="w"> </span>genai_server<span class="w"> </span>--model_name<span class="w"> </span>PaddleOCR-VL-1.8-0.9B<span class="w"> </span>--backend<span class="w"> </span>vllm<span class="w"> </span>--port<span class="w"> </span><span class="m">8118</span>
 </span></code></pre></div>
 <p>该命令支持的参数如下：</p>
 <table>
@@ -6142,7 +6152,7 @@ You're not viewing the latest version.
 </tr>
 <tr>
 <td><code>--backend</code></td>
-<td>后端名称，即使用的推理加速框架名称，可选 <code>vllm</code> 或 <code>sglang</code></td>
+<td>此处使用 <code>vllm</code> 后端</td>
 </tr>
 <tr>
 <td><code>--backend_config</code></td>
@@ -6191,38 +6201,44 @@ You're not viewing the latest version.
 <p>
 本节所介绍的 PaddleOCR-VL 服务与上一节中的 VLM 推理服务有所区别：后者仅负责完整流程中的一个环节（即 VLM 推理），并作为前者的底层服务被调用。</p>
 </div>
+<p><a id="sm120-compose"></a></p>
 <h3 id="41-docker-compose">4.1 方法一：使用 Docker Compose 部署<a class="headerlink" href="#41-docker-compose" title="Permanent link">&para;</a></h3>
-<ol>
-<li>
-<p>分别从 <a href="https://github.com/PaddlePaddle/PaddleOCR/blob/main/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/compose.yaml">此处</a> 和 <a href="https://github.com/PaddlePaddle/PaddleOCR/blob/main/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env">此处</a> 获取 Compose 文件与环境变量配置文件并下载到本地。</p>
-</li>
-<li>
-<p>在 <code>compose.yaml</code> 和 <code>.env</code> 文件所在目录下执行以下命令启动服务器，默认监听 <strong>8080</strong> 端口：</p>
-<div class="language-shell highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># 必须在 compose.yaml 和 .env 文件所在的目录中执行</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>up
+<p>部署配置位于仓库的 <code>deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/</code> 目录。将 Compose 文件与在线或离线环境文件放在同一目录。 <a href="https://github.com/PaddlePaddle/PaddleOCR/blob/main/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/compose.yaml">Compose 文件</a> · <a href="https://github.com/PaddlePaddle/PaddleOCR/blob/main/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env">在线 <code>.env</code></a> · <a href="https://github.com/PaddlePaddle/PaddleOCR/blob/main/deploy/paddleocr_vl_docker/accelerators/nvidia-gpu-sm120/.env.offline">离线 <code>.env.offline</code></a></p>
+<p>两种配置都使用 SM120 专用的 CUDA 12.9 产线镜像，VLM 则与普通 NVIDIA GPU 共用 vLLM 0.19.0 镜像：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>SM120 产线镜像标签</th>
+<th>通用 NVIDIA VLM 镜像标签</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在线（<code>.env</code>）</td>
+<td><code>paddleocr3.8-nvidia-gpu-sm120</code></td>
+<td><code>paddleocr3.8-nvidia-gpu-vllm0.19.0</code></td>
+</tr>
+<tr>
+<td>离线（<code>.env.offline</code>）</td>
+<td><code>paddleocr3.8-nvidia-gpu-sm120-offline</code></td>
+<td><code>paddleocr3.8-nvidia-gpu-vllm0.19.0-offline</code></td>
+</tr>
+</tbody>
+</table>
+<p>在 <code>compose.yaml</code> 所在目录执行下列命令，产线 API 默认监听 <strong>8080</strong> 端口。</p>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># 拉取在线产线和 VLM 镜像，再启动服务。</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>pull
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>--pull<span class="w"> </span>missing
 </span></code></pre></div>
-<blockquote>
-<p>提示：
-<code>compose.yaml</code> 中使用的镜像标签通常由 <code>.env</code> 中的 <code>API_IMAGE_TAG_SUFFIX</code> 和 <code>VLM_IMAGE_TAG_SUFFIX</code> 控制，默认使用 <code>latest-nvidia-gpu-offline</code> 等标签。如需确保拉取到最新的 <code>latest</code> 镜像，可先在当前目录执行 <code>docker compose pull</code>，再执行 <code>docker compose up</code>。
-如果希望使用特定版本的 PaddleOCR 镜像，可将这两个环境变量中的 <code>latest</code> 替换为对应版本号 <code>paddleocr&lt;major&gt;.&lt;minor&gt;</code>，例如 <code>paddleocr3.3-nvidia-gpu-offline</code>。</p>
-</blockquote>
-<p>启动后将看到类似如下输出：</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>paddleocr-vl-api             | INFO:     Started server process [1]
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>paddleocr-vl-api             | INFO:     Waiting for application startup.
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>paddleocr-vl-api             | INFO:     Application startup complete.
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>paddleocr-vl-api             | INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+<p>离线部署时，先在联网机器上拉取两份离线镜像，用 <code>docker save</code> 导出并传到目标机器。在目标机器上用 <code>docker load</code> 导入后启动服务。</p>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># 在联网机器上拉取两份离线镜像。</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>--env-file<span class="w"> </span>.env.offline<span class="w"> </span>pull
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># 在目标机器导入两份离线镜像后启动。</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>docker<span class="w"> </span>compose<span class="w"> </span>--env-file<span class="w"> </span>.env.offline<span class="w"> </span>up<span class="w"> </span>--pull<span class="w"> </span>never
 </span></code></pre></div>
-</li>
-</ol>
-<p>此方式基于 vLLM 框架对 VLM 推理进行加速，更适合生产环境部署。</p>
-<p>此外，使用此方式启动服务器后，除拉取镜像外，无需连接互联网。如需在离线环境中部署，可先在联网机器上拉取 Compose 文件中涉及的镜像，导出并传输至离线机器中导入，即可在离线环境下启动服务。</p>
-<p>Docker Compose 通过读取 <code>.env</code> 和 <code>compose.yaml</code> 文件中配置，先后启动 2 个容器，分别运行底层 VLM 推理服务，以及 PaddleOCR-VL 服务（产线服务）。</p>
-<p><code>.env</code> 文件中包含的各环境变量含义如下：</p>
-<ul>
-<li><code>API_IMAGE_TAG_SUFFIX</code>：启动产线服务使用的镜像的标签后缀。</li>
-<li><code>VLM_BACKEND</code>：VLM 推理后端。</li>
-<li><code>VLM_IMAGE_TAG_SUFFIX</code>：启动 VLM 推理服务使用的镜像的标签后缀。</li>
-</ul>
+<p><code>API_IMAGE_TAG_SUFFIX</code> 选择产线镜像，<code>VLM_BACKEND</code> 选择推理后端，<code>VLM_IMAGE_TAG_SUFFIX</code> 选择 VLM 镜像。</p>
 <p>您可以通过修改 <code>compose.yaml</code> 来满足自定义需求，例如：</p>
 <details>
 <summary>1. 更改 PaddleOCR-VL 服务的端口</summary>
@@ -6280,7 +6296,7 @@ You're not viewing the latest version.
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="w">  </span><span class="nt">paddleocr-vlm-server</span><span class="p">:</span>
 </span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 </span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">volumes</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/your_config.yaml:/home/paddleocr/vlm_server_config.yaml</span>
-</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">paddleocr genai_server --model_name PaddleOCR-VL-1.6-0.9B --host 0.0.0.0 --port 8118 --backend vllm --backend_config /home/paddleocr/vlm_server_config.yaml</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">paddleocr genai_server --model_name PaddleOCR-VL-1.8-0.9B --host 0.0.0.0 --port 8080 --backend vllm --backend_config /home/paddleocr/vlm_server_config.yaml</span>
 </span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 </span></code></pre></div>
 
@@ -6483,10 +6499,10 @@ You're not viewing the latest version.
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["announce.dismiss", "content.tooltips", "content.code.copy", "content.tabs.link", "content.footnote.tooltips", "content.action.edit", "content.action.view", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "navigation.footer", "navigation.indexes", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["announce.dismiss", "content.tooltips", "content.code.copy", "content.tabs.link", "content.footnote.tooltips", "content.action.edit", "content.action.view", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "navigation.footer", "navigation.indexes", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../javascripts/katex.js"></script>
       

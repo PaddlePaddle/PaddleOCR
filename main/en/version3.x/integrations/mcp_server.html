@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../../version3.x/logo.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
   
@@ -1393,6 +1393,8 @@ You're not viewing the latest version.
       
         
       
+        
+      
     
     
     
@@ -1531,6 +1533,34 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PaddleOCR-VL-1.8 Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../algorithm/PaddleOCR-VL/PaddleOCR-VL.html" class="md-nav__link">
         
   
@@ -1566,7 +1596,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    PaddleOCR-VL NVIDIA Blackwell-Architecture GPUs Usage Tutorial
+    PaddleOCR-VL NVIDIA SM120 GPU Usage Tutorial
   
 
     
@@ -6006,7 +6036,7 @@ You're not viewing the latest version.
 <td>Identifies and extracts text blocks, titles, paragraphs, images, tables, and other layout elements from images or PDF files, converting the input into Markdown documents.</td>
 </tr>
 <tr>
-<td><code>PaddleOCR-VL</code>, <code>PaddleOCR-VL-1.5</code>, <code>PaddleOCR-VL-1.6</code></td>
+<td><code>PaddleOCR-VL</code>, <code>PaddleOCR-VL-1.5</code>, <code>PaddleOCR-VL-1.6</code>, <code>PaddleOCR-VL-1.8</code> (local and self-hosted API)</td>
 <td><code>paddleocr_vl</code></td>
 <td>Performs layout parsing with a VLM-based approach and converts the input into Markdown documents.</td>
 </tr>
@@ -6019,7 +6049,7 @@ You're not viewing the latest version.
 <li><strong>Local Inference</strong>: Runs PaddleOCR pipelines directly on the local machine. This method has certain requirements for the local environment and hardware performance, and is suitable for offline use and scenarios with strict data privacy requirements.</li>
 <li><strong>Official API</strong>: Invokes the PaddleOCR Official API. This method is suitable for quickly trying out features, validating solutions, and other no-code development scenarios.</li>
 <li><strong>Qianfan API</strong>: Calls the API provided by Baidu AI Cloud's Qianfan platform.</li>
-<li><strong>Self-hosted API</strong>: Invokes the user's self-hosted PaddleOCR inference service. This method offers serving advantages and high flexibility, suitable for scenarios requiring customized service configurations, as well as those with strict data privacy requirements. <strong>Currently, only the basic serving solution is supported.</strong></li>
+<li><strong>Self-hosted API</strong>: Invokes the user's self-hosted PaddleOCR inference service. The server configuration determines the pipeline version. This method offers serving advantages and high flexibility, suitable for scenarios requiring customized service configurations, as well as those with strict data privacy requirements. <strong>Currently, only the basic serving solution is supported.</strong></li>
 </ul>
 </li>
 </ul>
@@ -6371,7 +6401,7 @@ You're not viewing the latest version.
 <td style="text-align: left;"><code>--model</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;">Model to run. MCP selects the tool automatically from the model.</td>
-<td style="text-align: left;"><code>"PP-OCRv5"</code>, <code>"PP-OCRv5-latin"</code>, <code>"PP-OCRv6"</code>, <code>"PP-StructureV3"</code>, <code>"PaddleOCR-VL"</code>, <code>"PaddleOCR-VL-1.5"</code>, <code>"PaddleOCR-VL-1.6"</code></td>
+<td style="text-align: left;"><code>"PP-OCRv5"</code>, <code>"PP-OCRv5-latin"</code>, <code>"PP-OCRv6"</code>, <code>"PP-StructureV3"</code>, <code>"PaddleOCR-VL"</code>, <code>"PaddleOCR-VL-1.5"</code>, <code>"PaddleOCR-VL-1.6"</code>, <code>"PaddleOCR-VL-1.8"</code> (local and self-hosted API)</td>
 <td style="text-align: left;"><code>"PP-OCRv6"</code></td>
 </tr>
 <tr>
@@ -6684,10 +6714,10 @@ You're not viewing the latest version.
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["announce.dismiss", "content.tooltips", "content.code.copy", "content.tabs.link", "content.footnote.tooltips", "content.action.edit", "content.action.view", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "navigation.footer", "navigation.indexes", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["announce.dismiss", "content.tooltips", "content.code.copy", "content.tabs.link", "content.footnote.tooltips", "content.action.edit", "content.action.view", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "navigation.footer", "navigation.indexes", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../javascripts/katex.js"></script>
       

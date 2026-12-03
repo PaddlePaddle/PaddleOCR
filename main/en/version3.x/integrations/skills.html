@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../../version3.x/logo.jpg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
   
@@ -1393,6 +1393,8 @@ You're not viewing the latest version.
       
         
       
+        
+      
     
     
     
@@ -1531,6 +1533,34 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PaddleOCR-VL-1.8 Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../algorithm/PaddleOCR-VL/PaddleOCR-VL.html" class="md-nav__link">
         
   
@@ -1566,7 +1596,7 @@ You're not viewing the latest version.
   <span class="md-ellipsis">
     
   
-    PaddleOCR-VL NVIDIA Blackwell-Architecture GPUs Usage Tutorial
+    PaddleOCR-VL NVIDIA SM120 GPU Usage Tutorial
   
 
     
@@ -5766,8 +5796,8 @@ You're not viewing the latest version.
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Install Python 3.9 or later on the machine that runs the skill.</li>
-<li>Install PaddleOCR 3.7.0+: <code>pip install "paddleocr&gt;=3.7.0"</code></li>
-<li>Get access token from <a href="https://aistudio.baidu.com/account/accessToken">AI Studio</a></li>
+<li>For the cloud API, install <code>paddleocr&gt;=3.7.0</code> and get an access token from <a href="https://aistudio.baidu.com/account/accessToken">AI Studio</a>.</li>
+<li>For local PaddleOCR-VL-1.8, install <code>paddleocr[doc-parser]&gt;=3.8.0</code> and a <a href="../pipeline_usage/PaddleOCR-VL.html">supported inference engine</a>. Local inference requires no access token.</li>
 </ol>
 <h2 id="install-into-ai-apps">Install into AI Apps<a class="headerlink" href="#install-into-ai-apps" title="Permanent link">&para;</a></h2>
 <blockquote>
@@ -5801,7 +5831,7 @@ You're not viewing the latest version.
 <li>OpenClaw: <a href="https://docs.openclaw.ai/tools/skills">https://docs.openclaw.ai/tools/skills</a></li>
 </ul>
 <h2 id="configure-environment-variables">Configure Environment Variables<a class="headerlink" href="#configure-environment-variables" title="Permanent link">&para;</a></h2>
-<p>After installation, configure the following environment variables:</p>
+<p>Configure these environment variables when using the cloud API.</p>
 <ul>
 <li>Required: <code>PADDLEOCR_ACCESS_TOKEN</code> (access token)</li>
 <li>Optional: <code>PADDLEOCR_BASE_URL</code> (API base URL, defaults to official service)</li>
@@ -5852,9 +5882,13 @@ You're not viewing the latest version.
 <p>URL example:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Parse this PDF and return the main body plus all tables: https://example.com/report.pdf
 </span></code></pre></div>
-<p>Local file example:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Parse local file C:\docs\report.pdf and return complete structured output.
+<p>Cloud API example with a local file:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Use the PaddleOCR cloud API to parse C:\docs\report.pdf and return complete structured output.
 </span></code></pre></div>
+<p>Local PaddleOCR-VL-1.8 example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Use local PaddleOCR-VL-1.8 to parse ./report.pdf, preserving tables and reading order.
+</span></code></pre></div>
+<p>The skill runs <code>paddleocr doc_parser</code> and reads Markdown or JSON from the output directory. Prepare the model files before running offline.</p>
 
 <!-- Source file information -->
 
@@ -6037,10 +6071,10 @@ You're not viewing the latest version.
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["announce.dismiss", "content.tooltips", "content.code.copy", "content.tabs.link", "content.footnote.tooltips", "content.action.edit", "content.action.view", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "navigation.footer", "navigation.indexes", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["announce.dismiss", "content.tooltips", "content.code.copy", "content.tabs.link", "content.footnote.tooltips", "content.action.edit", "content.action.view", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "navigation.footer", "navigation.indexes", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../javascripts/katex.js"></script>
       
