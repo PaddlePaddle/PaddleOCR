@@ -1693,7 +1693,11 @@ paddleocr genai_server --model_name PaddleOCR-VL-1.8-0.9B --backend vllm --port 
 
 #### 3.2.1 CLI 调用
 
-可通过 `--vl_rec_backend` 指定后端类型（`vllm-server`、`sglang-server`、`fastdeploy-server`、`mlx-vlm-server` 或 `llama-cpp-server`），通过 `--vl_rec_server_url` 指定服务地址，例如：
+可通过 `--vl_rec_backend` 指定后端类型（`vllm-server`、`sglang-server`、`fastdeploy-server`、`mlx-vlm-server` 或 `llama-cpp-server`），通过 `--vl_rec_server_url` 指定服务地址。
+
+> **注意：** `llama-cpp-server` 后端需要从源码安装最新版 PaddleOCR（`pip install git+https://github.com/PaddlePaddle/PaddleOCR.git`），PyPI 上的 3.4.0 版本尚不支持该后端。
+
+例如：
 
 ```shell
 paddleocr doc_parser --input https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/paddleocr_vl_demo.png --pipeline_version v1.8 --vl_rec_backend vllm-server --vl_rec_server_url http://localhost:8118/v1
@@ -1738,7 +1742,11 @@ paddleocr doc_parser \
 
 #### 3.2.2 Python API 调用
 
-创建 `PaddleOCRVL` 对象时传入 `vl_rec_backend` 指定后端类型（`vllm-server`、`sglang-server`、`fastdeploy-server`、`mlx-vlm-server` 或 `llama-cpp-server`）， `vl_rec_server_url` 指定服务地址，例如：
+创建 `PaddleOCRVL` 对象时传入 `vl_rec_backend` 指定后端类型（`vllm-server`、`sglang-server`、`fastdeploy-server`、`mlx-vlm-server` 或 `llama-cpp-server`）， `vl_rec_server_url` 指定服务地址。
+
+> **注意：** `llama-cpp-server` 后端需要从源码安装最新版 PaddleOCR（`pip install git+https://github.com/PaddlePaddle/PaddleOCR.git`），PyPI 上的 3.4.0 版本尚不支持该后端。
+
+例如：
 
 ```python
 pipeline = PaddleOCRVL(
