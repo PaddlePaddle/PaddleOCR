@@ -14,3 +14,9 @@
 
 __all__ = ["TEDS"]
 from .table_metric import TEDS
+
+try:
+    # The same TEDS scores from a compiled kernel; the class imported above is used when lynxteds is not installed.
+    from lynxteds import TEDS  # noqa: F811
+except ImportError:
+    pass

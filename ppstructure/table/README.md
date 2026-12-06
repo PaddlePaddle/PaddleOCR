@@ -108,6 +108,8 @@ You can also use the following command to generate an evaluation gt file from th
 python3 ppstructure/table/convert_label2html.py --ori_gt_path /path/to/your_label_file --save_path /path/to/save_file
 ```
 
+Optional: after `pip install lynxteds`, TEDS is computed by a compiled implementation that returns the same scores in less time.
+
 Use the following command to evaluate. After the evaluation is completed, the teds indicator will be output.
 ```python
 python3 table/eval_table.py \

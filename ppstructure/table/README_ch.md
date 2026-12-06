@@ -111,6 +111,8 @@ gt每一行都由文件名和表格的html字符串组成，文件名和表格�
 python3 ppstructure/table/convert_label2html.py --ori_gt_path /path/to/your_label_file --save_path /path/to/save_file
 ```
 
+可选：执行 `pip install lynxteds` 后，TEDS 由编译实现计算，分数相同，耗时更短。
+
 准备完成后使用如下命令进行评估，评估完成后会输出teds指标。
 ```python
 cd PaddleOCR/ppstructure
