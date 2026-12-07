@@ -16,7 +16,8 @@ import argparse
 from pathlib import Path
 
 from paddleocr._api_client import cli
-from paddleocr._api_client.results import OCRPage, OCRResult
+from paddleocr._api_client.models import Model
+from paddleocr._api_client.results import DocParsingResult, OCRPage, OCRResult
 
 
 def test_cli_save_resources_uses_result_specific_helper(tmp_path, monkeypatch, capsys):
@@ -80,3 +81,60 @@ def test_cli_save_resources_uses_result_specific_helper(tmp_path, monkeypatch, c
     captured = capsys.readouterr()
     assert '"jobId": "job-1"' in captured.out
     assert "Resources saved to:" in captured.err
+
+
+def test_cli_doc_parsing_with_pp_structurev3_builds_options(monkeypatch, capsys):
+    captured_kwargs = {}
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            pass
+
+        def parse_document(self, **kwargs):
+            captured_kwargs.update(kwargs)
+            return DocParsingResult(job_id="job-2", pages=[])
+
+        def save_document_parsing_result_resources(self, *args, **kwargs):
+            return []
+
+        def close(self):
+            return None
+
+    monkeypatch.setattr(cli, "PaddleOCRClient", FakeClient)
+
+    args = argparse.Namespace(
+        token="token",
+        client_platform=None,
+        base_url=None,
+        request_timeout=300.0,
+        poll_timeout=600.0,
+        model="PP-StructureV3",
+        model_type="doc_parsing",
+        file_url="https://example.test/input.pdf",
+        file_path=None,
+        output=None,
+        save_resources=None,
+        overwrite_resources=False,
+        page_ranges=None,
+        batch_id=None,
+        use_doc_orientation_classify=None,
+        use_doc_unwarping=None,
+        use_textline_orientation=None,
+        use_chart_recognition=None,
+        use_seal_recognition=None,
+        use_table_recognition=True,
+        use_formula_recognition=None,
+        use_layout_detection=None,
+        text_det_limit_side_len=None,
+        text_det_limit_type=None,
+        text_rec_score_thresh=None,
+        prettify_markdown=None,
+        visualize=None,
+    )
+
+    cli._execute_api(args)
+
+    captured = capsys.readouterr()
+    assert '"jobId": "job-2"' in captured.out
+    assert captured_kwargs["model"] == Model.PP_STRUCTURE_V3
+    assert captured_kwargs["options"].to_payload() == {"useTableRecognition": True}

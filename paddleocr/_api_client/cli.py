@@ -163,7 +163,7 @@ def register_api_command(subparsers):
         "--use_layout_detection",
         type=str2bool,
         default=None,
-        help="Enable layout detection for document parsing (True/False)",
+        help="Enable layout detection for PaddleOCR-VL models (True/False). Ignored for PP-StructureV3",
     )
     subparser.add_argument(
         "--use_seal_recognition",
@@ -273,7 +273,6 @@ def _execute_api(args):
                     use_seal_recognition=args.use_seal_recognition,
                     use_table_recognition=args.use_table_recognition,
                     use_formula_recognition=args.use_formula_recognition,
-                    use_layout_detection=args.use_layout_detection,
                     text_det_limit_side_len=args.text_det_limit_side_len,
                     text_det_limit_type=args.text_det_limit_type,
                     text_rec_score_thresh=args.text_rec_score_thresh,
