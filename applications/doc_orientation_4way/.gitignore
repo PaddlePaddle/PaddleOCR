@@ -1,0 +1,4 @@
+assets/synthetic_bench/
+output_doc_ori_4way/
+__pycache__/
+.ipynb_checkpoints/
