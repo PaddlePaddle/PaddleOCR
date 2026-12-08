@@ -798,6 +798,16 @@ def _flatten_body(body):
             yield child
 
 
+def _unwrap_inline_content_controls(body):
+    """Expose saved inline control content to python-docx paragraph readers."""
+    for control in body.xpath(".//w:p/w:sdt"):
+        content = control.find(f"{_W}sdtContent")
+        if content is not None:
+            for child in list(_flatten_body(content)):
+                control.addprevious(child)
+        control.getparent().remove(control)
+
+
 _CODE_FONTS = {
     "Courier New",
     "Courier",
@@ -1604,6 +1614,7 @@ class DocxConverter(BaseConverter):
         extract_drawings = kwargs.pop("extract_drawings", True)
         extract_headers_footers = kwargs.pop("extract_headers_footers", True)
         doc = Document(str(file_path))
+        _unwrap_inline_content_controls(doc.element.body)
         md_text, images = _convert_body(doc, extract_drawings=extract_drawings)
 
         if extract_headers_footers:
