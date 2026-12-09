@@ -811,16 +811,30 @@ _CODE_FONTS = {
 }
 
 
+def _style_font_name(style):
+    """Return the first named font in a Word style's inheritance chain."""
+    seen = set()
+    while style is not None and style.style_id not in seen:
+        name = style.font.name
+        if name:
+            return name
+        seen.add(style.style_id)
+        style = style.base_style
+    return None
+
+
 def _is_code_paragraph(para) -> bool:
-    """Return True if all text-bearing runs in the paragraph use a monospace font."""
-    runs_with_text = [r for r in para.runs if r.text.strip()]
-    if not runs_with_text:
+    """Recognize monospace paragraphs with at least one explicitly named run font."""
+    runs = [run for run in para.runs if run.text.strip()]
+    fonts = [run.font.name for run in runs]
+    if not any(fonts):
         return False
-    runs_with_font = [r for r in runs_with_text if r.font.name]
-    # At least one run must have an explicit font, and all such runs must be monospace
-    if not runs_with_font:
-        return False
-    return all(r.font.name in _CODE_FONTS for r in runs_with_font)
+    paragraph_font = _style_font_name(para.style)
+    for run, name in zip(runs, fonts):
+        name = name or _style_font_name(run.style) or paragraph_font
+        if name not in _CODE_FONTS:
+            return False
+    return True
 
 
 def _get_content_width(doc) -> int:
