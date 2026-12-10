@@ -179,16 +179,21 @@ class XlsxConverter(BaseConverter):
 
         # read_only=False is required to access merged_cells
         wb = openpyxl.load_workbook(str(file_path), read_only=False, data_only=True)
+        sheet_names = wb.sheetnames
+        if sheet_name and sheet_name not in sheet_names:
+            wb.close()
+            raise ValueError(
+                f"Worksheet {sheet_name!r} not found in {file_path.name!r}"
+            )
+
         sheets_md = []
         images: dict = {}
         image_counter = 0
 
-        target_sheets = [sheet_name] if sheet_name else wb.sheetnames
+        target_sheets = [sheet_name] if sheet_name else sheet_names
 
         with zipfile.ZipFile(str(file_path), "r") as _zf:
             for sname in target_sheets:
-                if sname not in wb.sheetnames:
-                    continue
                 ws = wb[sname]
 
                 # Total sheet width in EMU, used for image percentage calculation
@@ -318,12 +323,11 @@ class XlsxConverter(BaseConverter):
 
                 sheet_parts = [f"## {sname}\n\n{table_html}"]
                 if extract_drawings:
-                    sheet_idx = list(wb.sheetnames).index(sname)
+                    sheet_idx = sheet_names.index(sname)
                     for latex in _extract_drawing_math(_zf, sheet_idx):
                         sheet_parts.append(f"\n$$\n{latex}\n$$")
                 sheets_md.append("\n".join(sheet_parts))
 
-        sheet_names = list(wb.sheetnames)
         wb.close()
 
         md_text = "\n\n".join(sheets_md)
