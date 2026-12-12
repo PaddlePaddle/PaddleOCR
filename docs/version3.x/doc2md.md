@@ -153,15 +153,17 @@ pip install "paddleocr[doc2md]"
 
 ### 2.1 命令行方式
 
+转换多份文档时，给每份文档使用单独的输出目录。提取的图片使用 `images/image1.png` 这样的相对路径。如果两个 Markdown 文件位于同一目录，第二次转换可能覆盖第一个文件引用的图片。
+
 ```bash
 # 转换 Word 文档，输出到文件
-paddleocr doc2md -i report.docx -o output.md
+paddleocr doc2md -i report.docx -o output/report/index.md
 
 # 转换 Excel 表格，输出到文件
-paddleocr doc2md -i data.xlsx -o output.md
+paddleocr doc2md -i data.xlsx -o output/data/index.md
 
 # 转换 PowerPoint 演示文稿，输出到文件
-paddleocr doc2md -i slides.pptx -o output.md
+paddleocr doc2md -i slides.pptx -o output/slides/index.md
 
 # 不指定输出路径，结果打印到终端
 paddleocr doc2md -i report.docx
@@ -305,7 +307,7 @@ print(result.metadata)
 from paddleocr._doc2md import convert
 
 # 指定 output 后，Markdown 写入文件，图片保存到同目录 images/ 下
-result = convert("report.docx", output="output/report.md")
+result = convert("report.docx", output="output/report/index.md")
 ```
 
 **各格式可用的 kwargs 参数：**
@@ -446,7 +448,7 @@ pip install pylatexenc      # 数学公式支持
 
 使用 `--max-rows` 限制每个 sheet 的行数：
 ```bash
-paddleocr doc2md -i data.xlsx -o output.md --max-rows 100
+paddleocr doc2md -i data.xlsx -o output/data/index.md --max-rows 100
 ```
 
 ---
@@ -455,7 +457,7 @@ paddleocr doc2md -i data.xlsx -o output.md --max-rows 100
 
 使用 `--sheet-name` 指定 sheet 名称：
 ```bash
-paddleocr doc2md -i data.xlsx -o output.md --sheet-name "Sheet1"
+paddleocr doc2md -i data.xlsx -o output/data/index.md --sheet-name "Sheet1"
 ```
 
 ---
@@ -464,7 +466,7 @@ paddleocr doc2md -i data.xlsx -o output.md --sheet-name "Sheet1"
 
 使用 `--no-headers-footers` 参数：
 ```bash
-paddleocr doc2md -i report.docx -o output.md --no-headers-footers
+paddleocr doc2md -i report.docx -o output/report/index.md --no-headers-footers
 ```
 
 ---

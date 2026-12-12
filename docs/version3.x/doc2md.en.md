@@ -153,15 +153,17 @@ pip install "paddleocr[doc2md]"
 
 ### 2.1 Command Line
 
+When converting multiple documents, give each one its own output directory. Extracted images use relative paths such as `images/image1.png`. If two Markdown files share a directory, the second conversion can overwrite images referenced by the first.
+
 ```bash
 # Convert a Word document to a file
-paddleocr doc2md -i report.docx -o output.md
+paddleocr doc2md -i report.docx -o output/report/index.md
 
 # Convert an Excel spreadsheet to a file
-paddleocr doc2md -i data.xlsx -o output.md
+paddleocr doc2md -i data.xlsx -o output/data/index.md
 
 # Convert a PowerPoint presentation to a file
-paddleocr doc2md -i slides.pptx -o output.md
+paddleocr doc2md -i slides.pptx -o output/slides/index.md
 
 # Omit output path to print to stdout
 paddleocr doc2md -i report.docx
@@ -306,7 +308,7 @@ from paddleocr._doc2md import convert
 
 # When output is specified, Markdown is written to the file
 # and images are saved to images/ in the same directory
-result = convert("report.docx", output="output/report.md")
+result = convert("report.docx", output="output/report/index.md")
 ```
 
 **Available kwargs by format:**
@@ -447,7 +449,7 @@ Run `paddleocr doc2md --formats` to see the currently supported extensions. doc2
 
 Use `--max-rows` to limit the number of rows per sheet:
 ```bash
-paddleocr doc2md -i data.xlsx -o output.md --max-rows 100
+paddleocr doc2md -i data.xlsx -o output/data/index.md --max-rows 100
 ```
 
 ---
@@ -456,7 +458,7 @@ paddleocr doc2md -i data.xlsx -o output.md --max-rows 100
 
 Use `--sheet-name` to specify the sheet by name:
 ```bash
-paddleocr doc2md -i data.xlsx -o output.md --sheet-name "Sheet1"
+paddleocr doc2md -i data.xlsx -o output/data/index.md --sheet-name "Sheet1"
 ```
 
 ---
@@ -465,7 +467,7 @@ paddleocr doc2md -i data.xlsx -o output.md --sheet-name "Sheet1"
 
 Use the `--no-headers-footers` flag:
 ```bash
-paddleocr doc2md -i report.docx -o output.md --no-headers-footers
+paddleocr doc2md -i report.docx -o output/report/index.md --no-headers-footers
 ```
 
 ---
