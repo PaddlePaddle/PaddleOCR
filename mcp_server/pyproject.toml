@@ -12,7 +12,8 @@ dependencies = [
     "httpx>=0.24.0",
     "numpy>=1.24.0",
     "paddleocr>=3.7.0",
-    "pillow>=9.0.0",
+    "pillow>=13.0.0; python_version >= '3.11'",
+    "pillow>=12.3.0; python_version == '3.10'",
     "puremagic>=1.30.0",
     "typing-extensions>=4.0.0",
 ]

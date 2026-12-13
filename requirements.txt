@@ -8,7 +8,12 @@ rapidfuzz
 opencv-python
 opencv-contrib-python
 cython
-Pillow
+# Pillow before 12.3.0 is affected by several security advisories; 13.0.0 is the
+# first release that fixes CVE-2026-96639 but it requires Python >= 3.11.
+Pillow>=13.0.0; python_version >= "3.11"
+Pillow>=12.3.0; python_version == "3.10"
+# Python 3.9 has no patched Pillow release, so no floor is set to keep it installable.
+Pillow; python_version < "3.10"
 pyyaml
 requests
 albumentations
