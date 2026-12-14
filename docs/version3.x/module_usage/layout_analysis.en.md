@@ -22,7 +22,39 @@ Layout analysis is a crucial component in document parsing systems. Its goal is 
 
 
 
-Currently, this module only supports the PP-DocLayoutV2 model. Structurally, PP-DocLayoutV2 is based on the layout detection model [PP-DocLayout_plus-L](./layout_detection.en.md) (built upon the RT-DETR-L model) and cascades a lightweight pointer network with 6 Transformer layers. The PP-DocLayout_plus-L component continues to perform layout detection, identifying different elements in document images (such as text, charts, images, formulas, paragraphs, abstracts, references, etc.), classifying them into predefined categories, and determining their positions within the document. The detected bounding boxes and class labels are then fed into the subsequent pointer network to sort the layout elements and obtain the correct reading order.
+PaddleOCR 3.8 supports PP-DocLayoutV4, PP-DocLayoutV3, and PP-DocLayoutV2.
+
+### PP-DocLayoutV4
+
+PP-DocLayoutV4 is the default layout analysis model in PaddleOCR-VL-1.8. It takes a page image and predicts element classes, quadrilateral boundaries, reading order, and page deformation in one forward pass.
+
+The model uses RT-DETR with an HGNetV2 backbone and a hybrid encoder (AIFI and FPN/PAN) to extract and fuse multi-scale features. Each Transformer decoder layer predicts element classes and quadrilaterals with its own heads. The deformation head uses encoder features to estimate page geometry.
+
+<div align="center">
+<img src="https://cdn-uploads.huggingface.co/production/uploads/684ad4f6eb7d8ee8f6a92a3a/wrLCqIniwGMLoq1nObmAo.png" alt="PP-DocLayoutV4 architecture with layout detection, reading order, and deformation heads" width="800" loading="lazy" />
+</div>
+
+- **Quadrilateral localization.** The model predicts the region center and four corner offsets to fit skewed regions in scanned or photographed documents.
+- **D²RO reading order.** The model predicts both immediate successors and page-wide precedence. The decoder uses local relations to keep the reading flow continuous within columns and global relations to order groups of elements.
+- **Page deformation.** The model estimates rotation, shear, and horizontal and vertical perspective coefficients. PaddleOCR-VL-1.8 can use these parameters to rectify crops before recognition. Rectification is off by default. Enable it with `use_layout_deform=True` in the pipeline.
+
+Training has two phases. The first trains localization and reading order. The second freezes those components and trains the deformation head on synthetically distorted pages.
+
+The model card reports about 52% lower per-page layout processing time than PP-DocLayoutV3 on the same A100. The end-to-end document parsing evaluation also includes updated recognition weights. [Hugging Face model card](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4) · [PaddleOCR-VL-1.8 evaluation](../algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.en.md#evaluation)
+
+Choose the model format for your inference engine. [Paddle static inference model](https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayoutV4_infer.tar) · [Safetensors weights](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors)
+
+Run PP-DocLayoutV4 as a standalone model with the PaddleOCR CLI.
+
+```bash
+paddleocr layout_detection \
+    -i https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg \
+    --model_name PP-DocLayoutV4
+```
+
+### PP-DocLayoutV2
+
+PP-DocLayoutV2 combines the RT-DETR-L layout detector [PP-DocLayout_plus-L](./layout_detection.en.md) with a lightweight pointer network that has six Transformer layers. The detector assigns classes and locations to document elements such as text, charts, images, formulas, paragraphs, abstracts, and references. The pointer network uses the detected boxes and classes to recover the reading order.
 
 
 
