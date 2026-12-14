@@ -13,7 +13,7 @@
 
 [![PyPI Downloads](https://static.pepy.tech/badge/paddleocr)](https://pepy.tech/projects/paddleocr)
 [![Used by](https://img.shields.io/badge/Used%20by-6k%2B%20repositories-blue)](https://github.com/PaddlePaddle/PaddleOCR/network/dependents)
-![python](https://img.shields.io/badge/python-3.8~3.12-aff.svg)
+![python](https://img.shields.io/badge/python-3.9~3.13-aff.svg)
 ![os](https://img.shields.io/badge/os-linux%2C%20win%2C%20mac-pink.svg)
 ![hardware](https://img.shields.io/badge/hardware-cpu%2C%20gpu%2C%20xpu%2C%20npu-yellow.svg)
 
@@ -36,7 +36,7 @@
 ### 📄 智能文档解析（面向大模型）
 > *为大模型时代将杂乱的文档视觉信息转化为结构化数据。*
 
-* **SOTA 级文档视觉语言模型 (VLM)**: 业界领先的轻量级文档解析视觉语言模型 **PaddleOCR-VL-1.6 (0.9B)**。该模型以 96.3% 精度刷新 OmniDocBench v1.6，文本、公式、表格识别全面领先，并在古籍、生僻字、印章、图表等多场景能力显著增强，支持以 **Markdown** 和 **JSON** 格式输出结构化结果。
+* **文档视觉语言模型（VLM）**：**PaddleOCR-VL-1.8（0.9B）** 将 PP-DocLayoutV4 版面分析、区域识别和多页后处理串联起来，可将 PDF 和图像转换为结构化 **Markdown** 或 **JSON**。
 * **版面结构分析**：由 **PP-StructureV3** 驱动，无缝将复杂的 PDF文档 和图像转换为 **Markdown** 或 **JSON** 格式。与 PaddleOCR-VL 系列模型不同，它提供更细粒度的坐标信息，包括表格单元格坐标、文本坐标等。
 * **生产级高效能**：以极小的模型体积实现商业级别的准确率。在公开基准测试中超越众多闭源解决方案，同时保持极高的资源利用率，完美适配边缘计算与云端部署。
 
@@ -61,10 +61,22 @@
 
 ## 📣 最新动态
 
-### 🔥 2026.07.22: HPD-Parsing 新增上线
+### 2026.12.03: PaddleOCR-VL-1.8 正式发布
+
+- **基础与长尾识别刷新纪录**：OmniDocBench v1.6 达 97.44%，Real5/Wild 均居第一，MDPBench 达 91.02%（全球首个破 90%）；生僻字精度由 47.92% 跃升至 98.91%。
+- **版面分析与零开销矫正**：全新 PP-DocLayoutV4 支持原生四点框与更精准的阅读顺序，单次前向即可同步输出几何形变参数，实现零额外开销自动矫正。
+- **首次支持 8 种少数民族文字**：覆盖藏、维、哈、蒙、壮、白、彝、朝鲜文，平均精度 86.8%（领先第二名 16.5 个百分点），全球首个原生支持传统蒙古文与凉山规范彝文。
+
+[技术报告](https://arxiv.org/abs/2612.04209) · [Hugging Face 模型卡](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) · [使用指南](../docs/version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)
+
+<details>
+<summary><strong>🔥 2026.07.22: HPD-Parsing 新增上线</strong></summary>
+
 - **HPD-Parsing** 是面向高吞吐文档解析的轻量级视觉语言模型。它采用层级并行解码范式和渐进式多 token 预测（P-MTP），在公开基准上达到 4,752 tokens/s 的峰值吞吐，同时保持有竞争力的解析精度。
 - HPD-Parsing 基于定制版 vLLM 运行时，支持 OpenAI 兼容服务化调用和本地推理，适用于对推理效率和部署吞吐要求较高的文档解析场景。
 - 查看 [HPD-Parsing 使用教程](https://www.paddleocr.ai/latest/version3.x/pipeline_usage/HPD-Parsing.html)，了解环境准备、服务化部署与本地推理说明。
+
+</details>
 
 <details>
 <summary><strong>2026.06.11: PaddleOCR 3.7.0 发布</strong></summary>

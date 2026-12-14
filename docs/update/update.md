@@ -7,6 +7,12 @@ hide:
 
 ### 更新
 
+#### PaddleOCR 3.8.0
+
+- 文档解析默认使用 PaddleOCR-VL-1.8 和 PP-DocLayoutV4，支持版面形变矫正和多页后处理。
+- 通用 NVIDIA 和 SM120 产线提供在线及离线镜像，VLM 服务共用 vLLM 0.19.0。VL-1.8 高稳定性服务化使用配套的 PaddleX 3.8 镜像和 SDK。
+- Python 下限为 3.9。安装和部署入口见 [PaddleOCR-VL-1.8 指南](../version3.x/algorithm/PaddleOCR-VL/PaddleOCR-VL-1.8.md)。
+
 #### 2025.08.21: **PaddleOCR 3.2.0** 发布，新增能力如下：
 
 - **重要模型新增：**
