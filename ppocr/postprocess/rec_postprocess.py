@@ -20,6 +20,57 @@ import re
 import json
 
 
+# Characters that stay in one left-to-right token inside a right-to-left line:
+# Latin letters and digits, Arabic-Indic (U+0660-0669) and Extended Arabic-Indic
+# (U+06F0-06F9) digits, the Arabic decimal, thousands and percent signs, space,
+# and the punctuation the CTC decoder already kept together.
+_LTR_TOKEN_CHAR_RE = re.compile(
+    "[a-zA-Z0-9\u0660-\u0669\u06F0-\u06F9\u066B\u066C\u066A :*./%+\-\u2013]"
+)
+
+
+def _reorder_digit_groups(run):
+    """Reverse the order of space separated number groups of a visual run.
+
+    A phone number or a range written in a right-to-left line is recognised
+    left to right on screen, so its groups come out in visual order. Only runs
+    made of numbers and separators are touched; a run that contains a letter is
+    a left-to-right island and stays as it is.
+    """
+    parts = re.split(r"(\s+)", run)
+    chunks = parts[0::2]
+    seps = parts[1::2]
+    if len(chunks) < 2:
+        return run
+    if any(any(ch.isalpha() for ch in chunk) for chunk in chunks):
+        return run
+    if sum(1 for chunk in chunks if any(ch.isdigit() for ch in chunk)) < 2:
+        return run
+    out = []
+    count = len(chunks)
+    for index in range(count):
+        out.append(chunks[count - 1 - index])
+        if index < len(seps):
+            out.append(seps[index])
+    return "".join(out)
+
+
+def _split_edge_spaces(run):
+    """Keep the spaces around a token as items of their own."""
+    core = run.strip()
+    if core == "":
+        return [run]
+    items = []
+    lead = run[: len(run) - len(run.lstrip())]
+    trail = run[len(run.rstrip()) :]
+    if lead != "":
+        items.append(lead)
+    items.append(_reorder_digit_groups(core))
+    if trail != "":
+        items.append(trail)
+    return items
+
+
 class BaseRecLabelDecode(object):
     """Convert between text-label and text-index"""
 
@@ -51,20 +102,20 @@ class BaseRecLabelDecode(object):
         self.character = dict_character
 
     def pred_reverse(self, pred):
-        pred_re = []
+        items = []
         c_current = ""
         for c in pred:
-            if not bool(re.search("[a-zA-Z0-9 :*./%+-]", c)):
-                if c_current != "":
-                    pred_re.append(c_current)
-                pred_re.append(c)
-                c_current = ""
-            else:
+            if bool(_LTR_TOKEN_CHAR_RE.search(c)):
                 c_current += c
+            else:
+                if c_current != "":
+                    items.extend(_split_edge_spaces(c_current))
+                    c_current = ""
+                items.append(c)
         if c_current != "":
-            pred_re.append(c_current)
+            items.extend(_split_edge_spaces(c_current))
 
-        return "".join(pred_re[::-1])
+        return "".join(items[::-1])
 
     def add_special_char(self, dict_character):
         return dict_character
