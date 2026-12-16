@@ -176,6 +176,12 @@ class PaddleOCR(PaddleXPipelineWrapper):
     def _paddlex_pipeline_name(self):
         return "OCR"
 
+    def _create_paddlex_pipeline(self):
+        from ._czurdoc import install_czurdoc_factory
+
+        install_czurdoc_factory()
+        return super()._create_paddlex_pipeline()
+
     def predict_iter(
         self,
         input,
