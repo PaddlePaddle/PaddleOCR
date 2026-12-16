@@ -13,7 +13,7 @@
 # limitations under the License.
 
 import abc
-from typing import Any, List, Optional, Union
+from typing import Annotated, Any, List, Literal, Optional, Union
 
 from fastmcp import FastMCP
 from fastmcp.server.dependencies import get_context
@@ -23,6 +23,12 @@ from ..inference.base import Inference
 from ..inference.types import InferenceRequest, InferenceResult
 from ..providers import is_http_provider
 
+OutputMode = Annotated[
+    Literal["simple", "detailed"],
+    "For OCR, 'simple' returns text and 'detailed' returns JSON with per-line "
+    "confidence and bounding boxes. For documents, 'simple' returns Markdown "
+    "and 'detailed' adds the page count.",
+]
 ToolReturn = Union[str, List[Union[TextContent, ImageContent]]]
 
 
@@ -60,7 +66,7 @@ class Task(abc.ABC):
     async def _invoke_tool(
         self,
         input_data: str,
-        output_mode: str = "simple",
+        output_mode: OutputMode = "simple",
         file_type: Optional[str] = None,
         return_images: bool = True,
         runtime_params: Optional[dict[str, Any]] = None,
@@ -70,7 +76,6 @@ class Task(abc.ABC):
         Args:
             input_data: File input. Format depends on the configured inference
                 provider; see the tool description for supported forms.
-            output_mode: ``simple`` for plain text, ``detailed`` for JSON.
             file_type: ``image`` or ``pdf`` when required by the HTTP API.
             return_images: Whether to include images in document parsing output.
             runtime_params: Optional pipeline parameters as a JSON object.
