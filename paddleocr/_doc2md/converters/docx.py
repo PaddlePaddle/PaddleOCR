@@ -303,17 +303,19 @@ def _detect_heading_level(para, body_font_size: float) -> int:
 class _FieldState:
     """Mutable state for tracking w:fldChar field codes across paragraphs."""
 
-    __slots__ = ("active", "phase", "nest_depth", "url")
+    __slots__ = ("active", "phase", "nest_depth", "url", "instructions")
     active: bool
     phase: object  # None | "instr" | "result"
     nest_depth: int
     url: object  # None | str
+    instructions: list[str]
 
     def __init__(self):
         self.active = False
         self.phase = None  # None | "instr" | "result"
         self.nest_depth = 0
         self.url = None
+        self.instructions = []
 
 
 def _update_field_state_for_paragraph(para_element, field_state):
@@ -336,8 +338,11 @@ def _update_field_state_for_paragraph(para_element, field_state):
                     field_state.active = True
                     field_state.phase = "instr"
                     field_state.url = None
+                    field_state.instructions.clear()
             elif fld_type == "separate":
                 if field_state.nest_depth == 0:
+                    m = _RE_FIELD_HYPERLINK.search("".join(field_state.instructions))
+                    field_state.url = m.group(1) if m else None
                     field_state.phase = "result"
             elif fld_type == "end":
                 if field_state.nest_depth > 0:
@@ -346,13 +351,12 @@ def _update_field_state_for_paragraph(para_element, field_state):
                     field_state.active = False
                     field_state.phase = None
                     field_state.url = None
+                    field_state.instructions.clear()
             continue
         instr_elem = child.find(_W + "instrText")
         if instr_elem is not None and field_state.phase == "instr":
             if instr_elem.text:
-                m = _RE_FIELD_HYPERLINK.search(instr_elem.text)
-                if m:
-                    field_state.url = m.group(1)
+                field_state.instructions.append(instr_elem.text)
 
 
 def _iter_paragraph_items(para, field_state=None) -> list:
@@ -497,8 +501,13 @@ def _iter_paragraph_items(para, field_state=None) -> list:
                             field_state.active = True
                             field_state.phase = "instr"
                             field_state.url = None
+                            field_state.instructions.clear()
                     elif fld_type == "separate":
                         if field_state.nest_depth == 0:
+                            m = _RE_FIELD_HYPERLINK.search(
+                                "".join(field_state.instructions)
+                            )
+                            field_state.url = m.group(1) if m else None
                             field_state.phase = "result"
                     elif fld_type == "end":
                         if field_state.nest_depth > 0:
@@ -507,16 +516,15 @@ def _iter_paragraph_items(para, field_state=None) -> list:
                             field_state.active = False
                             field_state.phase = None
                             field_state.url = None
+                            field_state.instructions.clear()
                     continue
 
                 instr_elem = element._element.find(_W + "instrText")
                 if instr_elem is not None:
                     if field_state.active and field_state.phase == "instr":
-                        # Extract HYPERLINK url from instrText
+                        # A field instruction can span multiple instrText runs.
                         if instr_elem.text:
-                            m = _RE_FIELD_HYPERLINK.search(instr_elem.text)
-                            if m:
-                                field_state.url = m.group(1)
+                            field_state.instructions.append(instr_elem.text)
                     continue  # Never emit instrText run as content
 
                 # Plain Run
