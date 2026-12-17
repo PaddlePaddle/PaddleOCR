@@ -192,14 +192,16 @@ class HTTPClient:
             raise NetworkError(f"Connection failed: {e}") from e
         try:
             resp.raise_for_status()
-            lines = resp.text.strip().split("\n")
+            # JSONL is UTF-8, even when object storage labels it as text/plain
+            # and Requests would otherwise choose ISO-8859-1 for the response.
+            lines = resp.content.decode("utf-8").strip().split("\n")
             results = []
             for line in lines:
                 line = line.strip()
                 if line:
                     results.append(json.loads(line))
             return results
-        except json.JSONDecodeError as e:
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
             raise ResultParseError(f"Malformed JSONL result payload: {e}") from e
 
     def close(self):

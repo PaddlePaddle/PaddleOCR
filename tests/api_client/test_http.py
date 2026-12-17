@@ -12,11 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import io
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 
 import pytest
+import requests
+from urllib3.response import HTTPResponse
 
 from paddleocr._api_client._http import API_PATH, DEFAULT_BASE_URL, HTTPClient
 from paddleocr._api_client.client import PaddleOCRClient
@@ -27,6 +30,7 @@ from paddleocr._api_client.errors import (
     NetworkError,
     RateLimitError,
     RequestTimeoutError,
+    ResultParseError,
     ServiceUnavailableError,
 )
 from paddleocr._api_client.models import Model
@@ -262,3 +266,88 @@ def test_paddleocr_client_client_platform_header(monkeypatch):
 
     assert job.job_id == "job-1"
     assert fake_session.captured_headers["Client-Platform"] == "my-app"
+
+
+def _build_jsonl_test_response(adapter, request, content_type, content):
+    raw = HTTPResponse(
+        body=io.BytesIO(content),
+        status=200,
+        headers={"Content-Type": content_type},
+        preload_content=False,
+    )
+    return adapter.build_response(request, raw)
+
+
+@pytest.mark.parametrize(
+    "content_type",
+    [
+        "text/plain",
+        "text/plain; charset=ISO-8859-1",
+        "text/plain; charset=utf-8",
+        "application/json",
+    ],
+)
+def test_fetch_jsonl_preserves_utf8_result_text(monkeypatch, content_type):
+    result_url = "https://example.test/result.jsonl?sig=test"
+    records = [
+        {
+            "result": {
+                "dataInfo": {"input": "Résumé"},
+                "ocrResults": [{"prunedResult": {"rec_texts": ["Café 中文"]}}],
+            }
+        },
+        {
+            "result": {
+                "ocrResults": [{"prunedResult": {"rec_texts": ["Привет 日本語"]}}]
+            }
+        },
+    ]
+    payload = (
+        "\r\n"
+        + "\r\n\r\n".join(json.dumps(record, ensure_ascii=False) for record in records)
+        + "\r\n"
+    ).encode("utf-8")
+    calls = []
+
+    def send(adapter, request, **kwargs):
+        calls.append(request.url)
+        assert request.method == "GET"
+        if request.url == result_url:
+            return _build_jsonl_test_response(adapter, request, content_type, payload)
+        assert request.url == "https://example.test/api/v2/ocr/jobs/job-1"
+        status = {
+            "code": 0,
+            "data": {"state": "done", "resultUrl": {"jsonUrl": result_url}},
+        }
+        return _build_jsonl_test_response(
+            adapter, request, "application/json", json.dumps(status).encode("utf-8")
+        )
+
+    monkeypatch.setattr("requests.adapters.HTTPAdapter.send", send)
+    with PaddleOCRClient(token="token", base_url="https://example.test") as client:
+        result = client.wait_ocr_result("job-1")
+
+    assert [page.pruned_result for page in result.pages] == [
+        {"rec_texts": ["Café 中文"]},
+        {"rec_texts": ["Привет 日本語"]},
+    ]
+    assert result.data_info == {"input": "Résumé"}
+    assert calls == ["https://example.test/api/v2/ocr/jobs/job-1", result_url]
+
+
+def test_fetch_jsonl_rejects_invalid_utf8(monkeypatch):
+    result_url = "https://example.test/result.jsonl"
+
+    def send(adapter, request, **kwargs):
+        assert request.url == result_url
+        return _build_jsonl_test_response(
+            adapter, request, "text/plain; charset=utf-8", b'{"text":"\xff"}\n'
+        )
+
+    monkeypatch.setattr("requests.adapters.HTTPAdapter.send", send)
+    client = HTTPClient("token", "https://example.test", timeout=5.0)
+    try:
+        with pytest.raises(ResultParseError, match="Malformed JSONL result payload"):
+            client.fetch_jsonl(result_url)
+    finally:
+        client.close()
