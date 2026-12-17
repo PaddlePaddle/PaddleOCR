@@ -64,7 +64,13 @@ class AsyncPoller:
 
             if state == "done":
                 json_url = validate_result_json_url(data)
+                now = loop.time()
+                if now >= deadline:
+                    raise PollTimeoutError(job_id, now - start)
                 jsonl_data = await self._http.fetch_jsonl(json_url)
+                now = loop.time()
+                if now >= deadline:
+                    raise PollTimeoutError(job_id, now - start)
                 return jsonl_data, data
 
             if state == "failed":

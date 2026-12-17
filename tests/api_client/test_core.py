@@ -12,7 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import asyncio
+import io
+import json
+from unittest.mock import patch
+
 import pytest
+import requests
+from urllib3.response import HTTPResponse
 
 from paddleocr._api_client._core import (
     default_payload,
@@ -20,9 +27,19 @@ from paddleocr._api_client._core import (
     resolve_document_model,
     resolve_document_options,
     resolve_ocr_model,
+    raise_for_status,
     validate_input_source,
 )
-from paddleocr._api_client.errors import InvalidRequestError
+from paddleocr._api_client._async_poller import AsyncPoller
+from paddleocr._api_client.client import PaddleOCRClient
+from paddleocr._api_client.errors import (
+    APIError,
+    AuthError,
+    InvalidRequestError,
+    JobFailedError,
+    PollTimeoutError,
+    ResponseFormatError,
+)
 from paddleocr._api_client.models import (
     Model,
     OCROptions,
@@ -172,3 +189,154 @@ def test_core_validates_input_source_and_job_task():
 
     with pytest.raises(InvalidRequestError):
         job_id_for_task(job, "document_parsing")
+
+
+_POLL_CASES = [
+    pytest.param("done", 0.5, 0.0, None, ["status", "result"], id="early-completion"),
+    pytest.param(
+        "done", 1.0, 0.0, PollTimeoutError, ["status"], id="completion-at-deadline"
+    ),
+    pytest.param(
+        "done", 2.0, 0.0, PollTimeoutError, ["status"], id="completion-after-deadline"
+    ),
+    pytest.param(
+        "done",
+        0.5,
+        2.0,
+        PollTimeoutError,
+        ["status", "result"],
+        id="result-after-deadline",
+    ),
+    pytest.param(
+        "pending", 2.0, 0.0, PollTimeoutError, ["status"], id="pending-after-deadline"
+    ),
+    pytest.param(
+        "failed", 2.0, 0.0, JobFailedError, ["status"], id="failed-job-after-deadline"
+    ),
+    pytest.param(
+        "http_error", 2.0, 0.0, AuthError, ["status"], id="status-error-after-deadline"
+    ),
+    pytest.param(
+        "bad_result",
+        0.5,
+        2.0,
+        None,
+        ["status", "result"],
+        id="result-error-after-deadline",
+    ),
+    pytest.param(
+        "bad_url", 2.0, 0.0, ResponseFormatError, ["status"], id="malformed-result-url"
+    ),
+]
+
+
+def _poll_status(state):
+    if state == "failed":
+        return {"state": state, "errorMsg": "Job failed"}
+    if state == "pending":
+        return {"state": state}
+    return {
+        "state": "done",
+        "resultUrl": (
+            {}
+            if state == "bad_url"
+            else {"jsonUrl": "https://example.test/result.jsonl"}
+        ),
+    }
+
+
+@pytest.mark.parametrize(
+    "state,status_latency,result_latency,expected_error,expected_calls", _POLL_CASES
+)
+def test_sync_completed_poll_deadline(
+    monkeypatch, state, status_latency, result_latency, expected_error, expected_calls
+):
+    clock = [100.0]
+    calls = []
+    monkeypatch.setattr(
+        "paddleocr._api_client._poller.time.monotonic", lambda: clock[0]
+    )
+
+    def send(adapter, request, **kwargs):
+        assert request.method == "GET"
+        if request.url == "https://example.test/api/v2/ocr/jobs/job-1":
+            calls.append("status")
+            clock[0] += status_latency
+            status = 401 if state == "http_error" else 200
+            payload = {"code": 0, "data": _poll_status(state)}
+        else:
+            assert request.url == "https://example.test/result.jsonl"
+            calls.append("result")
+            clock[0] += result_latency
+            status = 404 if state == "bad_result" else 200
+            payload = {
+                "result": {"ocrResults": [{"prunedResult": {"rec_texts": ["hello"]}}]}
+            }
+        raw = HTTPResponse(
+            body=io.BytesIO(json.dumps(payload).encode("utf-8")),
+            status=status,
+            headers={"Content-Type": "application/json"},
+            preload_content=False,
+        )
+        return adapter.build_response(request, raw)
+
+    monkeypatch.setattr("requests.adapters.HTTPAdapter.send", send)
+    if state == "bad_result":
+        expected_error = requests.HTTPError
+    with PaddleOCRClient(
+        token="offline-test",
+        base_url="https://example.test",
+        request_timeout=5.0,
+        poll_timeout=1.0,
+    ) as client:
+        if expected_error:
+            with pytest.raises(expected_error):
+                client.wait_ocr_result("job-1")
+        else:
+            result = client.wait_ocr_result("job-1")
+            assert result.pages[0].pruned_result == {"rec_texts": ["hello"]}
+    assert calls == expected_calls
+
+
+@pytest.mark.parametrize(
+    "state,status_latency,result_latency,expected_error,expected_calls", _POLL_CASES
+)
+def test_async_completed_poll_deadline(
+    state, status_latency, result_latency, expected_error, expected_calls
+):
+    async def run():
+        clock = [100.0]
+        calls = []
+
+        class HTTPBoundary:
+            async def get_job_status(self, job_id):
+                assert job_id == "job-1"
+                calls.append("status")
+                clock[0] += status_latency
+                if state == "http_error":
+                    raise_for_status(401, "Unauthorized")
+                return _poll_status(state)
+
+            async def fetch_jsonl(self, url):
+                assert url == "https://example.test/result.jsonl"
+                calls.append("result")
+                clock[0] += result_latency
+                if state == "bad_result":
+                    raise_for_status(404, "Result unavailable")
+                return [{"result": {"ocrResults": []}}]
+
+        error = APIError if state == "bad_result" else expected_error
+        loop = asyncio.get_running_loop()
+        # Restore the clock before asyncio.run shuts down its event loop.
+        with patch.object(loop, "time", lambda: clock[0]):
+            poller = AsyncPoller(HTTPBoundary(), max_wait_time=1.0)
+            if error:
+                with pytest.raises(error):
+                    await poller.poll_until_done("job-1")
+            else:
+                result, data = await poller.poll_until_done("job-1")
+                assert result == [{"result": {"ocrResults": []}}]
+                assert data["state"] == "done"
+        assert calls == expected_calls
+
+    asyncio.run(run())
