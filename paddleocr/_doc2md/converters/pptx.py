@@ -420,13 +420,33 @@ class PptxConverter(BaseConverter):
                     vals = []
                 series_values.append(vals)
 
+            numeric_plot = len(chart.plots) == 1 and plot._element.tag in (
+                f"{_C}scatterChart",
+                f"{_C}bubbleChart",
+            )
+            bubble_plot = plot._element.tag == f"{_C}bubbleChart"
+
+            def numeric_values(data_source):
+                if data_source is None:
+                    return []
+                values = [data_source.pt_v(i) for i in range(data_source.ptCount_val)]
+                return [str(round(v, 4)) if v is not None else "" for v in values]
+
             # Build HTML table
             html_parts = ["<table>"]
             if title_text:
                 html_parts.append(f"<caption>{title_text}</caption>")
 
             has_header = cat_ax_title or any(name for name in series_names)
-            if has_header:
+            if numeric_plot:
+                headers = ["Series", "X", "Y"]
+                if bubble_plot:
+                    headers.append("Size")
+                html_parts.append("<thead><tr>")
+                for header in headers:
+                    html_parts.append(f"<th>{header}</th>")
+                html_parts.append("</tr></thead>")
+            elif has_header:
                 html_parts.append("<thead><tr>")
                 html_parts.append(f"<th>{cat_ax_title}</th>")
                 for name in series_names:
@@ -434,7 +454,28 @@ class PptxConverter(BaseConverter):
                 html_parts.append("</tr></thead>")
 
             html_parts.append("<tbody>")
-            if categories:
+            if numeric_plot:
+                for idx, series in enumerate(series_list):
+                    xs = numeric_values(series._element.xVal)
+                    ys = series_values[idx]
+                    sizes = (
+                        numeric_values(series._element.bubbleSize)
+                        if bubble_plot
+                        else []
+                    )
+                    for i in range(max(len(xs), len(ys), len(sizes))):
+                        point = [
+                            series_names[idx],
+                            xs[i] if i < len(xs) else "",
+                            ys[i] if i < len(ys) else "",
+                        ]
+                        if bubble_plot:
+                            point.append(sizes[i] if i < len(sizes) else "")
+                        html_parts.append("<tr>")
+                        for value in point:
+                            html_parts.append(f"<td>{value}</td>")
+                        html_parts.append("</tr>")
+            elif categories:
                 for i, cat in enumerate(categories):
                     html_parts.append(f"<tr><td>{cat}</td>")
                     for vals in series_values:
