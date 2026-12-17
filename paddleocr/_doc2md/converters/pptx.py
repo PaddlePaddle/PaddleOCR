@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from html import escape
 from pathlib import Path
 
 from ..base import BaseConverter, ConvertResult
@@ -423,20 +424,20 @@ class PptxConverter(BaseConverter):
             # Build HTML table
             html_parts = ["<table>"]
             if title_text:
-                html_parts.append(f"<caption>{title_text}</caption>")
+                html_parts.append(f"<caption>{escape(title_text)}</caption>")
 
             has_header = cat_ax_title or any(name for name in series_names)
             if has_header:
                 html_parts.append("<thead><tr>")
-                html_parts.append(f"<th>{cat_ax_title}</th>")
+                html_parts.append(f"<th>{escape(cat_ax_title)}</th>")
                 for name in series_names:
-                    html_parts.append(f"<th>{name}</th>")
+                    html_parts.append(f"<th>{escape(name)}</th>")
                 html_parts.append("</tr></thead>")
 
             html_parts.append("<tbody>")
             if categories:
                 for i, cat in enumerate(categories):
-                    html_parts.append(f"<tr><td>{cat}</td>")
+                    html_parts.append(f"<tr><td>{escape(str(cat))}</td>")
                     for vals in series_values:
                         v = vals[i] if i < len(vals) else ""
                         html_parts.append(f"<td>{v}</td>")
