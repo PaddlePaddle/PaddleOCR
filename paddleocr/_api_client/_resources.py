@@ -97,21 +97,27 @@ def save_document_parsing_result_resources(
         raise InvalidRequestError("document parsing result is required.")
     dest_dir = _require_existing_directory(destination)
     saved_paths = []
-    for page in result.pages:
+    multiple_pages = len(result.pages) > 1
+    for page_index, page in enumerate(result.pages, start=1):
+        page_dir = dest_dir / f"page-{page_index}" if multiple_pages else dest_dir
         for filename, resource_url in _iter_named_resources(page.markdown_images):
+            if multiple_pages:
+                page_dir.mkdir(exist_ok=True)
             saved_paths.append(
                 save_resource(
                     resource_url,
-                    str(dest_dir / filename),
+                    str(page_dir / filename),
                     overwrite=overwrite,
                     timeout=timeout,
                 )
             )
         for filename, resource_url in _iter_named_resources(page.output_images):
+            if multiple_pages:
+                page_dir.mkdir(exist_ok=True)
             saved_paths.append(
                 save_resource(
                     resource_url,
-                    str(dest_dir / filename),
+                    str(page_dir / filename),
                     overwrite=overwrite,
                     timeout=timeout,
                 )
