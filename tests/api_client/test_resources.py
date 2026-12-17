@@ -131,3 +131,200 @@ def test_save_document_parsing_result_resources_sorts_and_validates_keys(
         )
         with pytest.raises(InvalidRequestError):
             client.save_document_parsing_result_resources(bad_result, str(tmp_path))
+
+
+@pytest.mark.parametrize("resource_kind", ["markdown_images", "output_images"])
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_document_resources_keep_same_named_images_from_different_pages(
+    tmp_path, monkeypatch, resource_kind, overwrite
+):
+    payloads = {
+        "https://example.test/page-one": b"page-one",
+        "https://example.test/page-two": b"page-two",
+    }
+    calls = []
+
+    def fake_get(url, timeout):
+        calls.append((url, timeout))
+        return _Response(payloads[url])
+
+    monkeypatch.setattr("paddleocr._api_client._resources.requests.get", fake_get)
+    pages = [
+        DocParsingPage(
+            markdown_text="one",
+            **{resource_kind: {"shared.png": "https://example.test/page-one"}},
+        ),
+        DocParsingPage(
+            markdown_text="two",
+            **{resource_kind: {"shared.png": "https://example.test/page-two"}},
+        ),
+    ]
+    client = PaddleOCRClient(token="token", request_timeout=12.0)
+    try:
+        saved_paths = client.save_document_parsing_result_resources(
+            DocParsingResult(job_id="job-pages", pages=pages),
+            str(tmp_path),
+            overwrite=overwrite,
+        )
+    finally:
+        client.close()
+
+    assert saved_paths == [
+        str(tmp_path / "page-1" / "shared.png"),
+        str(tmp_path / "page-2" / "shared.png"),
+    ]
+    assert (tmp_path / "page-1" / "shared.png").read_bytes() == b"page-one"
+    assert (tmp_path / "page-2" / "shared.png").read_bytes() == b"page-two"
+    assert calls == [(url, 12.0) for url in payloads]
+
+
+def test_document_resources_keep_page_indices_and_resource_order(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_get(url, timeout):
+        calls.append(url)
+        return _Response(url.encode())
+
+    monkeypatch.setattr("paddleocr._api_client._resources.requests.get", fake_get)
+    result = DocParsingResult(
+        job_id="job-order",
+        pages=[
+            DocParsingPage(markdown_text="empty"),
+            DocParsingPage(
+                markdown_text="second",
+                markdown_images={
+                    "b.png": "https://example.test/b",
+                    "a.png": "https://example.test/a",
+                },
+                output_images={"rendered.jpg": "https://example.test/rendered"},
+            ),
+            DocParsingPage(
+                markdown_text="third",
+                output_images={"last.png": "https://example.test/last"},
+            ),
+        ],
+    )
+    client = PaddleOCRClient(token="token")
+    try:
+        saved_paths = client.save_document_parsing_result_resources(
+            result, str(tmp_path)
+        )
+    finally:
+        client.close()
+
+    assert saved_paths == [
+        str(tmp_path / "page-2" / "a.png"),
+        str(tmp_path / "page-2" / "b.png"),
+        str(tmp_path / "page-2" / "rendered.jpg"),
+        str(tmp_path / "page-3" / "last.png"),
+    ]
+    assert calls == [
+        "https://example.test/a",
+        "https://example.test/b",
+        "https://example.test/rendered",
+        "https://example.test/last",
+    ]
+    assert not (tmp_path / "page-1").exists()
+    for saved_path, url in zip(saved_paths, calls):
+        assert Path(saved_path).read_bytes() == url.encode()
+
+
+def test_document_resources_with_empty_pages_do_not_create_directories(
+    tmp_path, monkeypatch
+):
+    def unexpected_get(url, timeout):
+        raise AssertionError("Empty pages must not download resources")
+
+    monkeypatch.setattr("paddleocr._api_client._resources.requests.get", unexpected_get)
+    result = DocParsingResult(
+        job_id="job-empty",
+        pages=[
+            DocParsingPage(markdown_text="one"),
+            DocParsingPage(markdown_text="two"),
+        ],
+    )
+    client = PaddleOCRClient(token="token")
+    try:
+        assert (
+            client.save_document_parsing_result_resources(result, str(tmp_path)) == []
+        )
+    finally:
+        client.close()
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_document_resources_preserve_existing_file_overwrite_rules(
+    tmp_path, monkeypatch, overwrite
+):
+    existing = tmp_path / "page-1" / "shared.png"
+    existing.parent.mkdir()
+    existing.write_bytes(b"old")
+    unrelated = tmp_path / "notes.txt"
+    unrelated.write_bytes(b"keep")
+    calls = []
+
+    def fake_get(url, timeout):
+        calls.append(url)
+        return _Response(url.encode())
+
+    monkeypatch.setattr("paddleocr._api_client._resources.requests.get", fake_get)
+    result = DocParsingResult(
+        job_id="job-overwrite",
+        pages=[
+            DocParsingPage(
+                markdown_text="one",
+                output_images={"shared.png": "https://example.test/one"},
+            ),
+            DocParsingPage(
+                markdown_text="two",
+                output_images={"shared.png": "https://example.test/two"},
+            ),
+        ],
+    )
+    client = PaddleOCRClient(token="token")
+    try:
+        if overwrite:
+            saved_paths = client.save_document_parsing_result_resources(
+                result, str(tmp_path), overwrite=True
+            )
+            assert saved_paths == [
+                str(existing),
+                str(tmp_path / "page-2" / "shared.png"),
+            ]
+            assert existing.read_bytes() == b"https://example.test/one"
+            assert Path(saved_paths[1]).read_bytes() == b"https://example.test/two"
+        else:
+            with pytest.raises(InvalidRequestError, match="Destination already exists"):
+                client.save_document_parsing_result_resources(result, str(tmp_path))
+            assert existing.read_bytes() == b"old"
+            assert calls == []
+    finally:
+        client.close()
+    assert unrelated.read_bytes() == b"keep"
+
+
+def test_document_resources_validate_page_keys_before_creating_page_directory(
+    tmp_path, monkeypatch
+):
+    def unexpected_get(url, timeout):
+        raise AssertionError("Unsafe resource keys must not download")
+
+    monkeypatch.setattr("paddleocr._api_client._resources.requests.get", unexpected_get)
+    result = DocParsingResult(
+        job_id="job-unsafe",
+        pages=[
+            DocParsingPage(
+                markdown_text="one",
+                output_images={"../escape.png": "https://example.test/escape"},
+            ),
+            DocParsingPage(markdown_text="two"),
+        ],
+    )
+    client = PaddleOCRClient(token="token")
+    try:
+        with pytest.raises(InvalidRequestError, match="Unsafe resource filename"):
+            client.save_document_parsing_result_resources(result, str(tmp_path))
+    finally:
+        client.close()
+    assert list(tmp_path.iterdir()) == []
