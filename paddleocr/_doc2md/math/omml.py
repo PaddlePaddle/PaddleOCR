@@ -397,7 +397,7 @@ class oMath2Latex(Tag2Method):
         the n-ary object
         """
         res = []
-        bo = ""
+        bo = "\\int"
         for stag, t, e in self.process_children_list(elm):
             if stag == "naryPr":
                 bo = get_val(t.chr, default="\\int", store=CHR_BO)
