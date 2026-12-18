@@ -1022,10 +1022,10 @@ paddleocr ocr -i https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_im
 <tr>
 <td><code>text_det_unclip_ratio</code></td>
 <td><b>含义：</b>文本检测扩张系数，使用该方法对文字区域进行扩张，该值越大，扩张的面积越大。
-<br><b>说明：</b>大于 <code>0</code> 的任意浮点数。</br>如果不设置，将使用产线初始化的该参数值（默认为 <code>2.0</code>）。
+<br><b>说明：</b>大于 <code>0</code> 的任意浮点数。</br>如果不设置，将使用产线初始化的该参数值（默认为 <code>1.5</code>）。
 </td>
 <td><code>float</code></td>
-<td><code>2.0</code></td>
+<td><code>1.5</code></td>
 </tr>
 <tr>
 <td><code>text_det_input_shape</code></td>
@@ -1535,7 +1535,7 @@ for res in result:
 <br><b>说明：</b>
 <ul>
 <li><b>float</b>：大于<code>0</code>的任意浮点数；
-<li><b>None</b>：如果设置为<code>None</code>，将使用产线初始化的该参数值（默认为<code>2.0</code>）。
+<li><b>None</b>：如果设置为<code>None</code>，将使用产线初始化的该参数值（默认为<code>1.5</code>）。
 </ur>
 </br></td>
 <td><code>float|None</code></td>
