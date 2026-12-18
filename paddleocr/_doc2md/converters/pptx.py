@@ -15,6 +15,8 @@ from pathlib import Path
 
 from ..base import BaseConverter, ConvertResult
 from ..math import (
+    OMML_NS as _M,
+    convert_omath as _convert_omath,
     extract_math_from_paragraph as _extract_math_from_paragraph,
     paragraph_has_math as _paragraph_has_math,
 )
@@ -149,6 +151,41 @@ def _format_run_segment(
         escaped_url = _escape_md_url(url)
         t = f"[{t}]({escaped_url})"
     return t
+
+
+def _mixed_math_paragraph_to_markdown(paragraph) -> str:
+    """Render text runs and inline math zones in their original XML order."""
+    runs = {run._r: run for run in paragraph.runs}
+    parts = []
+    for element in paragraph._p:
+        run = runs.get(element)
+        if run is not None:
+            if not run.text:
+                continue
+            try:
+                url = run.hyperlink.address
+            except Exception:
+                url = None
+            formatting = (
+                bool(run.font.bold),
+                bool(run.font.italic),
+                bool(run.font.underline) and not url,
+                _pptx_run_strike(run),
+                _pptx_run_script(run),
+                url,
+            )
+            parts.append(
+                "<br>".join(
+                    _format_run_segment(segment, *formatting) if segment else ""
+                    for segment in run.text.split("\n")
+                )
+            )
+        else:
+            for omath in element.iter(f"{_M}oMath"):
+                latex = _convert_omath(omath)
+                if latex:
+                    parts.append(f"${latex}$")
+    return "".join(parts).strip()
 
 
 @default_registry.register
@@ -288,9 +325,14 @@ class PptxConverter(BaseConverter):
                 # Check for math elements first
                 para_xml = paragraph._p
                 if _paragraph_has_math(para_xml):
-                    math_items = _extract_math_from_paragraph(para_xml)
-                    for latex in math_items:
-                        slide_parts.append(f"$$\n{latex}\n$$")
+                    if any(run.text.strip() for run in paragraph.runs):
+                        text = _mixed_math_paragraph_to_markdown(paragraph)
+                        indent = "  " * paragraph.level
+                        slide_parts.append(f"{indent}- {text}")
+                    else:
+                        math_items = _extract_math_from_paragraph(para_xml)
+                        for latex in math_items:
+                            slide_parts.append(f"$$\n{latex}\n$$")
                     continue
 
                 parts = []
