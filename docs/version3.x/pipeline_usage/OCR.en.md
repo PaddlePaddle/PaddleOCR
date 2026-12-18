@@ -1031,7 +1031,7 @@ Any floating-point number greater than <code>0</code>. If not set, the pipeline'
 <td><code>text_det_unclip_ratio</code></td>
 <td><b>Meaning:</b>Text detection expansion coefficient. This method is used to expand the text region—the larger the value, the larger the expanded area. <br/>
 <b>Description:</b>
-Any floating-point number greater than <code>0</code>. If not set, the pipeline's initialized value for this parameter (defaults to <code>2.0</code>) will be used.
+Any floating-point number greater than <code>0</code>. If not set, the pipeline's initialized value for this parameter (defaults to <code>1.5</code>) will be used.
 </td>
 <td><code>float</code></td>
 <td></td>
@@ -1524,7 +1524,7 @@ If set to <code>None</code>, the pipeline's initialized value for this parameter
 <b>Description:</b>
  <ul>
  <li><b>float</b>: Any floating-point number greater than <code>0</code>;
-<li><b>None</b>: If set to <code>None</code>, the pipeline's initialized value for this parameter (defaults to <code>2.0</code>) will be used.</li></li></ul>
+<li><b>None</b>: If set to <code>None</code>, the pipeline's initialized value for this parameter (defaults to <code>1.5</code>) will be used.</li></li></ul>
  </td>
 <td><code>float|None</code></td>
 <td><code>None</code></td>
