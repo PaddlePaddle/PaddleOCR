@@ -849,10 +849,14 @@ class TableBoxEncode(object):
 
     def xyxyxyxy2xywh(self, boxes):
         new_bboxes = np.zeros([len(boxes), 4])
-        new_bboxes[:, 0] = boxes[:, 0::2].min()  # x1
-        new_bboxes[:, 1] = boxes[:, 1::2].min()  # y1
-        new_bboxes[:, 2] = boxes[:, 0::2].max() - new_bboxes[:, 0]  # w
-        new_bboxes[:, 3] = boxes[:, 1::2].max() - new_bboxes[:, 1]  # h
+        x_min = boxes[:, 0::2].min(axis=1)
+        y_min = boxes[:, 1::2].min(axis=1)
+        x_max = boxes[:, 0::2].max(axis=1)
+        y_max = boxes[:, 1::2].max(axis=1)
+        new_bboxes[:, 0] = (x_min + x_max) / 2  # x center
+        new_bboxes[:, 1] = (y_min + y_max) / 2  # y center
+        new_bboxes[:, 2] = x_max - x_min  # w
+        new_bboxes[:, 3] = y_max - y_min  # h
         return new_bboxes
 
     def xyxy2xywh(self, bboxes):
