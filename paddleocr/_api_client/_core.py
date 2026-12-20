@@ -31,6 +31,7 @@ from .models import (
     is_document_parsing_model,
     is_ocr_model,
     is_vl_model,
+    resolve_model,
 )
 from .results import BatchStatus, Job, JobStatus, Progress
 
@@ -60,15 +61,6 @@ def resolve_document_model(model: Union[Model, str]) -> Model:
     if not is_document_parsing_model(resolved):
         raise InvalidRequestError(f"Unsupported document parsing model: {model}")
     return resolved
-
-
-def resolve_model(model: Union[Model, str]) -> Model:
-    if isinstance(model, Model):
-        return model
-    try:
-        return Model(model)
-    except ValueError as e:
-        raise InvalidRequestError(f"Unsupported model: {model}") from e
 
 
 def resolve_document_options(

@@ -24,6 +24,7 @@ from .models import (
     PPStructureV3Options,
     is_ocr_model,
     is_vl_model,
+    resolve_model,
 )
 
 
@@ -223,7 +224,7 @@ def _execute_api(args):
         sys.exit(1)
 
     try:
-        model = _resolve_model(args.model) if args.model else None
+        model = resolve_model(args.model) if args.model else None
 
         if args.model_type == "ocr":
             if model is not None and not is_ocr_model(model):
@@ -253,7 +254,7 @@ def _execute_api(args):
             save_resources = client.save_ocr_result_resources
         else:
             if model is None:
-                model = Model.PADDLE_OCR_VL_16
+                model = Model.PADDLE_OCR_VL_18
             if is_vl_model(model):
                 options = PaddleOCRVLOptions(
                     use_doc_orientation_classify=args.use_doc_orientation_classify,
@@ -316,18 +317,6 @@ def _execute_api(args):
         sys.exit(1)
     finally:
         client.close()
-
-
-def _resolve_model(model_str: str) -> Model:
-    try:
-        return Model(model_str)
-    except ValueError:
-        print(
-            f"Error: Unknown model '{model_str}'. "
-            f"Choose from: {', '.join(m.value for m in Model)}",
-            file=sys.stderr,
-        )
-        sys.exit(1)
 
 
 def _ocr_result_to_dict(result) -> dict:
