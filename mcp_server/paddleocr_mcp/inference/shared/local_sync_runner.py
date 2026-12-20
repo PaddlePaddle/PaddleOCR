@@ -13,47 +13,32 @@
 # limitations under the License.
 
 import asyncio
-from queue import Queue
-from threading import Thread
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from typing import Any, Callable
 
 
 class LocalSyncRunner:
     def __init__(self, inference: Any) -> None:
         self._inference = inference
-        self._queue: Queue = Queue()
-        self._closed = False
         self._loop = asyncio.get_running_loop()
-        self._thread = Thread(target=self._worker)
-        self._thread.start()
+        self._executor = ThreadPoolExecutor(max_workers=1)
+        self._shutdown: asyncio.Future | None = None
 
     @property
     def inference(self) -> Any:
         return self._inference
 
     async def call(self, func: Callable, *args: Any, **kwargs: Any) -> Any:
-        if self._closed:
+        if self._shutdown is not None:
             raise RuntimeError("Local sync runner has already been closed")
-        fut = self._loop.create_future()
-        self._queue.put((func, args, kwargs, fut))
-        return await fut
+        return await self._loop.run_in_executor(
+            self._executor, partial(func, *args, **kwargs)
+        )
 
     async def close(self) -> None:
-        if not self._closed:
-            self._queue.put(None)
-            await self._loop.run_in_executor(None, self._thread.join)
-            self._closed = True
-
-    def _worker(self) -> None:
-        while not self._closed:
-            item = self._queue.get()
-            if item is None:
-                break
-            func, args, kwargs, fut = item
-            try:
-                result = func(*args, **kwargs)
-                self._loop.call_soon_threadsafe(fut.set_result, result)
-            except Exception as e:
-                self._loop.call_soon_threadsafe(fut.set_exception, e)
-            finally:
-                self._queue.task_done()
+        # Stop admission before yielding. All callers wait for the same drain,
+        # even if the first caller is cancelled while inference is running.
+        if self._shutdown is None:
+            self._shutdown = self._loop.run_in_executor(None, self._executor.shutdown)
+        await asyncio.shield(self._shutdown)
