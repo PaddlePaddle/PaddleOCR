@@ -20,6 +20,39 @@ import re
 import json
 
 
+# Characters that keep their left-to-right order inside an Arabic (RTL) line:
+# ASCII letters and digits, the Arabic-Indic (U+0660-U+0669) and Extended
+# Arabic-Indic (U+06F0-U+06F9) digits with their percent, decimal and thousands
+# signs, the common separators and spaces. The en dash of a range stays a unit
+# boundary, as before, so the two ends of a range swap.
+_LTR_RUN_CHARS_RE = re.compile(
+    r"[a-zA-Z0-9 :*./%+\-\u066A\u066B\u066C\u0660-\u0669\u06F0-\u06F9]"
+)
+_LTR_RUN_LETTERS_RE = re.compile(r"[a-zA-Z]")
+# Inside a run made only of numbers, the space separated groups (phone numbers)
+# are laid out right-to-left in an RTL line, so the groups are swapped.
+_NUMBER_GROUP_SEP_RE = re.compile(r"( +)")
+
+
+def _split_ltr_run(run):
+    """Split a left-to-right run into the units pred_reverse reverses as a whole.
+
+    Spaces at the edges of the run stay next to their original neighbours. A
+    run made only of numbers and separators has its groups swapped, because the
+    Unicode bidirectional algorithm lays them out right-to-left in an RTL
+    paragraph. A run that contains a letter is a left-to-right island and is
+    kept as is.
+    """
+    core = run.strip(" ")
+    if not core:
+        return [run]
+    lead = run[: len(run) - len(run.lstrip(" "))]
+    trail = run[len(run.rstrip(" ")) :]
+    if not _LTR_RUN_LETTERS_RE.search(core):
+        core = "".join(reversed(_NUMBER_GROUP_SEP_RE.split(core)))
+    return [unit for unit in (lead, core, trail) if unit]
+
+
 class BaseRecLabelDecode(object):
     """Convert between text-label and text-index"""
 
@@ -54,15 +87,15 @@ class BaseRecLabelDecode(object):
         pred_re = []
         c_current = ""
         for c in pred:
-            if not bool(re.search("[a-zA-Z0-9 :*./%+-]", c)):
+            if not _LTR_RUN_CHARS_RE.search(c):
                 if c_current != "":
-                    pred_re.append(c_current)
+                    pred_re.extend(_split_ltr_run(c_current))
                 pred_re.append(c)
                 c_current = ""
             else:
                 c_current += c
         if c_current != "":
-            pred_re.append(c_current)
+            pred_re.extend(_split_ltr_run(c_current))
 
         return "".join(pred_re[::-1])
 
