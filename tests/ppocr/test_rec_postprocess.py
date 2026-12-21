@@ -147,3 +147,69 @@ class TestBaseRecLabelDecode:
         assert len(word_list) == 1
         assert "".join(word_list[0]) == "你好啊"
         assert state_list[0] == "cn"
+
+
+class TestPredReverse:
+    """Tests for BaseRecLabelDecode.pred_reverse() on Arabic-script lines.
+
+    Arabic recognisers emit the text in visual order and `pred_reverse` turns
+    it back into logical order. Each case is (visual order as the model reads
+    the line, expected logical order), see issue #18539.
+    """
+
+    @pytest.fixture
+    def decoder(self):
+        return BaseRecLabelDecode()
+
+    @pytest.mark.parametrize(
+        "visual, logical",
+        [
+            # Arabic-Indic and Extended Arabic-Indic digits keep their order.
+            ("٢٠٢٧/١١/٠٢", "٢٠٢٧/١١/٠٢"),
+            ("٠٠٧٥", "٠٠٧٥"),
+            ("١٬٢٣٤٫٥٠", "١٬٢٣٤٫٥٠"),
+            ("۱۲۳", "۱۲۳"),
+            ("٢٠٢٦/١٢/١٤ خيراتلا", "التاريخ ٢٠٢٦/١٢/١٤"),
+            # Space separated number groups swap, the digits inside a group do not.
+            ("456 123 0711", "0711 123 456"),
+            ("٤٥٦ ١٢٣ ٠٧١١", "٠٧١١ ١٢٣ ٤٥٦"),
+            ("٤٥٦٧ ١٢٣ ٠١٠ فتاهلا", "الهاتف ٠١٠ ١٢٣ ٤٥٦٧"),
+            ("13:00 – 12:30", "12:30 – 13:00"),
+            ("13:00–12:30", "12:30–13:00"),
+            ("٢٠٢٧ – ٢٠٢٦", "٢٠٢٦ – ٢٠٢٧"),
+            # A mixed Latin/number range keeps the order main already produced.
+            ("س 123 – abc ص", "ص abc – 123 س"),
+            ("س abc – 123 ص", "ص 123 – abc س"),
+            # A space next to a number stays next to it.
+            ("€ ۲۵٫۵۰", "۲۵٫۵۰ €"),
+            # ASCII numbers, Latin runs and Arabic letters behave as before.
+            ("2027/11/02", "2027/11/02"),
+            ("1100", "1100"),
+            ("abc 123", "abc 123"),
+            ("abc def", "abc def"),
+            ("ملاعلاب abc ابحرم", "مرحبا abc بالعالم"),
+            ("ابحرم", "مرحبا"),
+            ("ملاعلاب ابحرم", "مرحبا بالعالم"),
+        ],
+    )
+    def test_pred_reverse_keeps_numbers_readable(self, decoder, visual, logical):
+        assert decoder.pred_reverse(visual) == logical
+
+    def test_decode_keeps_arabic_indic_digits_readable(self, tmp_path):
+        # "arabic" in the dictionary path switches the reverse step on.
+        dict_path = tmp_path / "arabic_dict.txt"
+        dict_path.write_text("!\n٠\n١\n٢\n٣\n٤\n٥\n٦\n٧\n/\n", encoding="utf-8")
+        decoder = BaseRecLabelDecode(
+            character_dict_path=str(dict_path), use_space_char=True
+        )
+        assert decoder.reverse is True
+
+        # Visual order, with a CTC blank (index 0) between repeated digits.
+        date_index = np.array([[3, 1, 3, 8, 9, 2, 0, 2, 9, 1, 3]])
+        ((date, score),) = decoder.decode(date_index, is_remove_duplicate=True)
+        assert date == "٢٠٢٧/١١/٠٢"
+        assert score == 1.0
+
+        phone_index = np.array([[5, 6, 7, 10, 2, 3, 4, 10, 1, 8, 2, 0, 2]])
+        ((phone, _),) = decoder.decode(phone_index, is_remove_duplicate=True)
+        assert phone == "٠٧١١ ١٢٣ ٤٥٦"
