@@ -81,16 +81,20 @@ export class Poller {
 
   private sleep(ms: number, signal?: AbortSignal): Promise<void> {
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(resolve, ms);
-      if (!signal) return;
-      signal.addEventListener(
-        "abort",
-        () => {
-          clearTimeout(timer);
-          reject(userAbortReason(signal));
-        },
-        { once: true },
-      );
+      if (!signal) {
+        setTimeout(resolve, ms);
+        return;
+      }
+      throwIfAborted(signal);
+      const onAbort = () => {
+        clearTimeout(timer);
+        reject(userAbortReason(signal));
+      };
+      const timer = setTimeout(() => {
+        signal.removeEventListener("abort", onAbort);
+        resolve();
+      }, ms);
+      signal.addEventListener("abort", onAbort, { once: true });
     });
   }
 
