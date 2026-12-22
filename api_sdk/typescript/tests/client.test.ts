@@ -1,3 +1,4 @@
+import { getEventListeners } from "node:events";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -402,6 +403,40 @@ describe("PaddleOCRClient public contract", () => {
     const promise = expect(timeout.waitOcrResult("job-1")).rejects.toThrow(PollTimeoutError);
     await vi.runAllTimersAsync();
     await promise;
+  });
+
+  test("each polling delay releases its abort listener before the next wait", async () => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const { signal } = controller;
+    const { fetch } = captureFetch([
+      jsonResponse({ data: { state: "pending" } }),
+      jsonResponse({ data: { state: "running" } }),
+    ]);
+    const client = createClient(fetch, { pollTimeout: 10000 });
+    const reason = new Error("cancel polling");
+    const result = expect(client.waitOcrResult("job-1", { signal })).rejects.toBe(reason);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(getEventListeners(signal, "abort")).toHaveLength(1);
+    controller.abort(reason);
+    await result;
+    expect(getEventListeners(signal, "abort")).toHaveLength(0);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test("an abort while receiving a pending status does not start a polling delay", async () => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const reason = new Error("cancel before sleep");
+    const client = createClient(async () => {
+      controller.abort(reason);
+      return jsonResponse({ data: { state: "pending" } });
+    });
+    const result = client.waitOcrResult("job-1", { signal: controller.signal }).catch((error) => error);
+    await vi.runAllTimersAsync();
+    expect(await result).toBe(reason);
+    expect(getEventListeners(controller.signal, "abort")).toHaveLength(0);
   });
 
   test("malformed successful responses and malformed JSONL use dedicated errors", async () => {
