@@ -230,9 +230,10 @@ async def async_main() -> None:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(2)
 
-    inference = _create_inference_from_args(args, model)
+    inference = None
 
     try:
+        inference = _create_inference_from_args(args, model)
         await inference.start()
 
         task = create_task(model, inference)
@@ -266,7 +267,8 @@ async def async_main() -> None:
         sys.exit(1)
 
     finally:
-        await inference.stop()
+        if inference is not None:
+            await inference.stop()
 
 
 def main() -> None:

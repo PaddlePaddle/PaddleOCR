@@ -233,3 +233,100 @@ func TestSubmitOCRAcceptsPPOCRv5LatinModelNameString(t *testing.T) {
 		t.Fatalf("Request model = %q, want %s", got, PPOCRv5Latin)
 	}
 }
+
+func TestModelClassifiersSupportPaddleOCRVL18(t *testing.T) {
+	if !IsDocumentParsingModel(PaddleOCRVL18) || !IsVLModel(PaddleOCRVL18) {
+		t.Fatalf("expected %s to be recognized as VL document parsing model", PaddleOCRVL18)
+	}
+	if !IsDocumentParsingModel(PaddleOCRVL16) || !IsVLModel(PaddleOCRVL16) {
+		t.Fatalf("expected %s to remain recognized as VL document parsing model", PaddleOCRVL16)
+	}
+	if IsOCRModel(PaddleOCRVL18) {
+		t.Fatalf("expected %s not to be recognized as OCR model", PaddleOCRVL18)
+	}
+}
+
+func TestSubmitDocumentParsingDefaultsToPaddleOCRVL18(t *testing.T) {
+	var got string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Model string `json:"model"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("Decode request body error = %v", err)
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		got = body.Model
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 0,
+			"data": map[string]string{"jobId": "job-vl18-default"},
+		})
+	}))
+	defer server.Close()
+
+	client, err := NewClient(
+		WithToken("token"),
+		WithBaseURL(server.URL),
+	)
+	if err != nil {
+		t.Fatalf("NewClient() error = %v", err)
+	}
+
+	job, err := client.SubmitDocumentParsing(context.Background(), &DocParsingRequest{
+		FileURL: "https://example.test/doc.pdf",
+	})
+	if err != nil {
+		t.Fatalf("SubmitDocumentParsing() error = %v", err)
+	}
+	if job.Model != PaddleOCRVL18 {
+		t.Fatalf("Job model = %q, want %s", job.Model, PaddleOCRVL18)
+	}
+	if got != PaddleOCRVL18 {
+		t.Fatalf("Request model = %q, want %s", got, PaddleOCRVL18)
+	}
+}
+
+func TestSubmitDocumentParsingAcceptsPaddleOCRVL18ModelNameString(t *testing.T) {
+	var got string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Model string `json:"model"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("Decode request body error = %v", err)
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		got = body.Model
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 0,
+			"data": map[string]string{"jobId": "job-vl18"},
+		})
+	}))
+	defer server.Close()
+
+	client, err := NewClient(
+		WithToken("token"),
+		WithBaseURL(server.URL),
+	)
+	if err != nil {
+		t.Fatalf("NewClient() error = %v", err)
+	}
+
+	job, err := client.SubmitDocumentParsing(context.Background(), &DocParsingRequest{
+		Model:   "PaddleOCR-VL-1.8",
+		FileURL: "https://example.test/doc.pdf",
+	})
+	if err != nil {
+		t.Fatalf("SubmitDocumentParsing() error = %v", err)
+	}
+	if job.Model != PaddleOCRVL18 {
+		t.Fatalf("Job model = %q, want %s", job.Model, PaddleOCRVL18)
+	}
+	if got != PaddleOCRVL18 {
+		t.Fatalf("Request model = %q, want %s", got, PaddleOCRVL18)
+	}
+}

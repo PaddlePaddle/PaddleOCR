@@ -196,7 +196,8 @@ describe("PaddleOCRClient public contract", () => {
   test("submitOcr and submitDocumentParsing accept official model name strings", async () => {
     const { fetch, calls } = captureFetch([
       jsonResponse({ data: { jobId: "job-ocr" } }),
-      jsonResponse({ data: { jobId: "job-doc" } }),
+      jsonResponse({ data: { jobId: "job-doc-16" } }),
+      jsonResponse({ data: { jobId: "job-doc-18" } }),
     ]);
     const client = createClient(fetch);
 
@@ -204,15 +205,21 @@ describe("PaddleOCRClient public contract", () => {
       model: "PP-OCRv5",
       fileUrl: "https://files.example.test/ocr.pdf",
     });
-    const docJob = await client.submitDocumentParsing({
+    const docJob16 = await client.submitDocumentParsing({
       model: "PaddleOCR-VL-1.6",
-      fileUrl: "https://files.example.test/doc.pdf",
+      fileUrl: "https://files.example.test/doc-16.pdf",
+    });
+    const docJob18 = await client.submitDocumentParsing({
+      model: "PaddleOCR-VL-1.8",
+      fileUrl: "https://files.example.test/doc-18.pdf",
     });
 
     expect(ocrJob.model).toBe("PP-OCRv5");
-    expect(docJob.model).toBe("PaddleOCR-VL-1.6");
+    expect(docJob16.model).toBe("PaddleOCR-VL-1.6");
+    expect(docJob18.model).toBe("PaddleOCR-VL-1.8");
     expect(JSON.parse(String(calls[0].init.body)).model).toBe("PP-OCRv5");
     expect(JSON.parse(String(calls[1].init.body)).model).toBe("PaddleOCR-VL-1.6");
+    expect(JSON.parse(String(calls[2].init.body)).model).toBe("PaddleOCR-VL-1.8");
   });
 
   test("model helpers classify current OCR and document parsing models", async () => {
@@ -225,6 +232,8 @@ describe("PaddleOCRClient public contract", () => {
     expect(mod.isOCRModel("future-unknown-model")).toBe(false);
     expect(mod.isDocumentParsingModel(Model.PaddleOCRVL)).toBe(true);
     expect(mod.isDocumentParsingModel(Model.PaddleOCRVL16)).toBe(true);
+    expect(mod.isDocumentParsingModel(Model.PaddleOCRVL18)).toBe(true);
+    expect(mod.isVLModel(Model.PaddleOCRVL18)).toBe(true);
     expect(mod.isDocumentParsingModel(Model.PPOCRv5)).toBe(false);
   });
 
@@ -257,7 +266,7 @@ describe("PaddleOCRClient public contract", () => {
     });
   });
 
-  test("submitDocumentParsing defaults to PaddleOCR-VL-1.6", async () => {
+  test("submitDocumentParsing defaults to PaddleOCR-VL-1.8", async () => {
     const { fetch, calls } = captureFetch([jsonResponse({ data: { jobId: "job-doc" } })]);
     const client = createClient(fetch);
 
@@ -265,8 +274,8 @@ describe("PaddleOCRClient public contract", () => {
       fileUrl: "https://files.example.test/doc.pdf",
     });
 
-    expect(job.model).toBe(Model.PaddleOCRVL16);
-    expect(JSON.parse(String(calls[0].init.body)).model).toBe(Model.PaddleOCRVL16);
+    expect(job.model).toBe(Model.PaddleOCRVL18);
+    expect(JSON.parse(String(calls[0].init.body)).model).toBe(Model.PaddleOCRVL18);
   });
 
   test("submitOcr rejects non-OCR models before network calls", async () => {

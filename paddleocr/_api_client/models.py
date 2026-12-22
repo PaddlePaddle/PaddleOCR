@@ -14,7 +14,7 @@
 
 from dataclasses import dataclass, fields
 from enum import Enum
-from typing import Optional, Union
+from typing import FrozenSet, Optional, Union
 
 from ._naming import snake_to_camel
 from .errors import InvalidRequestError
@@ -28,6 +28,7 @@ class Model(str, Enum):
     PADDLE_OCR_VL = "PaddleOCR-VL"
     PADDLE_OCR_VL_15 = "PaddleOCR-VL-1.5"
     PADDLE_OCR_VL_16 = "PaddleOCR-VL-1.6"
+    PADDLE_OCR_VL_18 = "PaddleOCR-VL-1.8"
 
 
 _OCR_MODELS = frozenset({Model.PP_OCRV5, Model.PP_OCRV5_LATIN, Model.PP_OCRV6})
@@ -37,6 +38,7 @@ _DOCUMENT_PARSING_MODELS = frozenset(
         Model.PADDLE_OCR_VL,
         Model.PADDLE_OCR_VL_15,
         Model.PADDLE_OCR_VL_16,
+        Model.PADDLE_OCR_VL_18,
     }
 )
 _VL_MODELS = frozenset(
@@ -44,29 +46,37 @@ _VL_MODELS = frozenset(
         Model.PADDLE_OCR_VL,
         Model.PADDLE_OCR_VL_15,
         Model.PADDLE_OCR_VL_16,
+        Model.PADDLE_OCR_VL_18,
     }
 )
 
 
-def _coerce_model(model: Union[Model, str]) -> Optional[Model]:
+def resolve_model(model: Union[Model, str]) -> Model:
     if isinstance(model, Model):
         return model
     try:
         return Model(model)
-    except ValueError:
-        return None
+    except ValueError as e:
+        raise InvalidRequestError(f"Unsupported model: {model}") from e
+
+
+def _is_model_in(model: Union[Model, str], models: FrozenSet[Model]) -> bool:
+    try:
+        return resolve_model(model) in models
+    except InvalidRequestError:
+        return False
 
 
 def is_ocr_model(model: Union[Model, str]) -> bool:
-    return _coerce_model(model) in _OCR_MODELS
+    return _is_model_in(model, _OCR_MODELS)
 
 
 def is_document_parsing_model(model: Union[Model, str]) -> bool:
-    return _coerce_model(model) in _DOCUMENT_PARSING_MODELS
+    return _is_model_in(model, _DOCUMENT_PARSING_MODELS)
 
 
 def is_vl_model(model: Union[Model, str]) -> bool:
-    return _coerce_model(model) in _VL_MODELS
+    return _is_model_in(model, _VL_MODELS)
 
 
 @dataclass

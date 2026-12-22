@@ -35,7 +35,7 @@ metadata:
 
 ## Usage
 
-Use local inference when the user requests local or offline processing, or explicitly asks for PaddleOCR-VL-1.8. For other requests, use the cloud API.
+Use local inference when the user requests local or offline processing. For other requests, use the cloud API (which defaults to `PaddleOCR-VL-1.8`). When the user explicitly asks for `PaddleOCR-VL-1.8` via the cloud API, pass `--model PaddleOCR-VL-1.8` explicitly so older CLI installations fail loudly instead of silently falling back to `PaddleOCR-VL-1.6`.
 
 ### Local PaddleOCR-VL-1.8
 
@@ -70,7 +70,13 @@ paddleocr api \
 #### Common Options
 
 ```bash
-# With specific model
+# Explicitly request PaddleOCR-VL-1.8 (recommended when the user specifies VL-1.8)
+paddleocr api \
+  --model_type doc_parsing \
+  --model PaddleOCR-VL-1.8 \
+  --file_path "./report.pdf"
+
+# With another specific model
 paddleocr api \
   --model_type doc_parsing \
   --model PP-StructureV3 \

@@ -18,6 +18,7 @@ from ..shared.paddleocr_api_sdk import (
     AsyncPaddleOCRClient,
     APIError,
     AuthError,
+    InvalidRequestError,
     JobFailedError,
     RequestTimeoutError,
     ResponseFormatError,
@@ -54,7 +55,14 @@ class PaddleOCRVLAIStudioInference(Inference):
         self._base_url = base_url
         self._request_timeout = request_timeout
         self._poll_timeout = poll_timeout
-        self._model = resolve_document_model(model)
+        try:
+            self._model = resolve_document_model(model)
+        except InvalidRequestError as e:
+            raise ValueError(
+                f"Model {model!r} is not supported by the installed 'paddleocr' "
+                "package. Please upgrade 'paddleocr' to a release that supports "
+                f"{model!r}."
+            ) from e
         self._client = None
 
     @property

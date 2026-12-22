@@ -57,12 +57,12 @@ Common TypeScript public methods include:
 
 ## Choose Models
 
-The `Model` enum values in the table are type-safe aliases for the official API model-name strings. They are serialized to the corresponding model name when the request is submitted. You can also pass the official API model-name string directly, for example `model: "PaddleOCR-VL-1.6"`.
+The `Model` enum values in the table are type-safe aliases for the official API model-name strings. They are serialized to the corresponding model name when the request is submitted. You can also pass the official API model-name string directly, for example `model: "PaddleOCR-VL-1.8"`.
 
 | Task | Interfaces | Default model | Supported models | Option type |
 | --- | --- | --- | --- | --- |
 | OCR | `ocr`, `submitOcr`, `waitOcrResult` | `Model.PPOCRv6` | `Model.PPOCRv5`, `Model.PPOCRv6` | `OCROptions` |
-| Document parsing | `parseDocument`, `submitDocumentParsing`, `waitDocumentParsingResult` | `Model.PaddleOCRVL16` | `Model.PPStructureV3`, `Model.PaddleOCRVL`, `Model.PaddleOCRVL15`, `Model.PaddleOCRVL16` | Use `PPStructureV3Options` with `PPStructureV3`, and `PaddleOCRVLOptions` with PaddleOCR-VL models. |
+| Document parsing | `parseDocument`, `submitDocumentParsing`, `waitDocumentParsingResult` | `Model.PaddleOCRVL18` | `Model.PPStructureV3`, `Model.PaddleOCRVL`, `Model.PaddleOCRVL15`, `Model.PaddleOCRVL16`, `Model.PaddleOCRVL18` | Use `PPStructureV3Options` with `PPStructureV3`, and `PaddleOCRVLOptions` with PaddleOCR-VL models. |
 
 ## Configuration
 
