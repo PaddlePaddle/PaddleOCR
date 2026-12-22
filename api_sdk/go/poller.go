@@ -28,36 +28,36 @@ const (
 
 func (c *Client) pollUntilDone(ctx context.Context, jobID string) ([]map[string]interface{}, error) {
 	interval := initialInterval
-	deadline := time.Now().Add(c.pollTimeout)
-	pollCtx, cancel := context.WithDeadline(ctx, deadline)
+	pollCtx, cancel := context.WithTimeout(ctx, c.pollTimeout)
 	defer cancel()
 
-	for time.Now().Before(deadline) {
-		remaining := time.Until(deadline)
-		if remaining <= 0 {
-			break
+	// Distinguish the overall polling deadline from a shorter HTTP timeout.
+	pollError := func(err error) error {
+		if ctx.Err() != nil {
+			return ctx.Err()
 		}
-		if interval > remaining {
-			interval = remaining
-		}
-		timer := time.NewTimer(interval)
-		select {
-		case <-pollCtx.Done():
-			timer.Stop()
-			if ctx.Err() != nil {
-				return nil, ctx.Err()
-			}
-			return nil, &PollTimeoutError{
+		if pollCtx.Err() != nil {
+			return &PollTimeoutError{
 				JobID:             jobID,
 				Elapsed:           c.pollTimeout.Seconds(),
 				PaddleOCRAPIError: PaddleOCRAPIError{Message: fmt.Sprintf("Timed out after %.1fs", c.pollTimeout.Seconds())},
 			}
+		}
+		return err
+	}
+
+	for {
+		timer := time.NewTimer(interval)
+		select {
+		case <-pollCtx.Done():
+			timer.Stop()
+			return nil, pollError(pollCtx.Err())
 		case <-timer.C:
 		}
 
 		status, err := c.getJobStatus(pollCtx, jobID)
 		if err != nil {
-			return nil, err
+			return nil, pollError(err)
 		}
 
 		switch status.State {
@@ -66,7 +66,11 @@ func (c *Client) pollUntilDone(ctx context.Context, jobID string) ([]map[string]
 			if jsonURL == "" {
 				return nil, &ResponseFormatError{PaddleOCRAPIError{Message: "done job response is missing resultUrl.jsonUrl"}}
 			}
-			return c.fetchJSONL(pollCtx, jsonURL)
+			results, err := c.fetchJSONL(pollCtx, jsonURL)
+			if err != nil {
+				return nil, pollError(err)
+			}
+			return results, nil
 		case "failed":
 			return nil, &JobFailedError{
 				JobID:             jobID,
@@ -80,11 +84,5 @@ func (c *Client) pollUntilDone(ctx context.Context, jobID string) ([]map[string]
 			next = maxInterval
 		}
 		interval = next
-	}
-
-	return nil, &PollTimeoutError{
-		JobID:             jobID,
-		Elapsed:           c.pollTimeout.Seconds(),
-		PaddleOCRAPIError: PaddleOCRAPIError{Message: fmt.Sprintf("Timed out after %.1fs", c.pollTimeout.Seconds())},
 	}
 }
