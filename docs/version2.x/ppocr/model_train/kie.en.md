@@ -191,7 +191,7 @@ Architecture:
     name: LayoutXLMForSer
     pretrained: True
     mode: vi
-    # Assuming that n categories are included in the dictionary file (other is included), the the num_classes is set as 2n-1
+    # Assuming that n categories are included in the dictionary file (other is included), the num_classes is set as 2n-1
     num_classes: &num_classes 7
 
 PostProcess:
