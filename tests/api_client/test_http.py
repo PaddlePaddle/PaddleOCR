@@ -262,3 +262,14 @@ def test_paddleocr_client_client_platform_header(monkeypatch):
 
     assert job.job_id == "job-1"
     assert fake_session.captured_headers["Client-Platform"] == "my-app"
+
+
+def test_submit_document_parsing_vl_18(mock_server):
+    base_url, handler = mock_server
+    with PaddleOCRClient(token="token", base_url=base_url) as client:
+        client.submit_document_parsing(
+            model="PaddleOCR-VL-1.8", file_url="https://example.test/input.pdf"
+        )
+
+    body = json.loads(handler.requests_log[0]["body"])
+    assert body["model"] == "PaddleOCR-VL-1.8"
