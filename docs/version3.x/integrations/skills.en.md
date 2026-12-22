@@ -21,7 +21,7 @@ PaddleOCR provides official Agent Skills that package the routing rules, calling
 ## Prerequisites
 
 1. Install Python 3.9 or later on the machine that runs the skill.
-2. For the cloud API, install `paddleocr>=3.7.0` and get an access token from [AI Studio](https://aistudio.baidu.com/account/accessToken).
+2. For the cloud API, install `paddleocr>=3.7.0` (`paddleocr>=3.8.1` for cloud `PaddleOCR-VL-1.8`) and get an access token from [AI Studio](https://aistudio.baidu.com/account/accessToken).
 3. For local PaddleOCR-VL-1.8, install `paddleocr[doc-parser]>=3.8.0` and a [supported inference engine](../pipeline_usage/PaddleOCR-VL.en.md). Local inference requires no access token.
 
 ## Install into AI Apps

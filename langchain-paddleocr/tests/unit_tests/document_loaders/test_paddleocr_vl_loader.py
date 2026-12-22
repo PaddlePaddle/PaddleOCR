@@ -117,6 +117,14 @@ def test_custom_model_string() -> None:
     assert loader._model == Model.PADDLE_OCR_VL_15
 
 
+def test_custom_vl_18_model_string() -> None:
+    loader = PaddleOCRVLLoader(
+        file_path="dummy.pdf",
+        model="PaddleOCR-VL-1.8",
+    )
+    assert loader._model == Model.PADDLE_OCR_VL_18
+
+
 def test_parse_document_receives_model(monkeypatch: pytest.MonkeyPatch) -> None:
     mock_result = MagicMock()
     mock_result.job_id = "job-1"

@@ -253,7 +253,9 @@ func TestSubmitDocumentParsingDefaultsToPaddleOCRVL18(t *testing.T) {
 			Model string `json:"model"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			t.Fatalf("Decode request body error = %v", err)
+			t.Errorf("Decode request body error = %v", err)
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
 		}
 		got = body.Model
 		w.Header().Set("Content-Type", "application/json")
@@ -293,7 +295,9 @@ func TestSubmitDocumentParsingAcceptsPaddleOCRVL18ModelNameString(t *testing.T) 
 			Model string `json:"model"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			t.Fatalf("Decode request body error = %v", err)
+			t.Errorf("Decode request body error = %v", err)
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
 		}
 		got = body.Model
 		w.Header().Set("Content-Type", "application/json")

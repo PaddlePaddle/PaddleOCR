@@ -36,6 +36,7 @@ class PaddleOCRAPISDK:
     PaddleOCRVLOptions: SDKObject
     APIError: SDKException
     AuthError: SDKException
+    InvalidRequestError: SDKException
     JobFailedError: SDKException
     RequestTimeoutError: SDKException
     ResponseFormatError: SDKException
@@ -51,6 +52,7 @@ _NAMES = (
     "PaddleOCRVLOptions",
     "APIError",
     "AuthError",
+    "InvalidRequestError",
     "JobFailedError",
     "RequestTimeoutError",
     "ResponseFormatError",
@@ -82,6 +84,7 @@ def _build_sdk_from_top_level(paddleocr: ModuleType) -> PaddleOCRAPISDK:
         PaddleOCRVLOptions=_sdk_object(paddleocr, "PaddleOCRVLOptions"),
         APIError=_sdk_exception(paddleocr, "APIError"),
         AuthError=_sdk_exception(paddleocr, "AuthError"),
+        InvalidRequestError=_sdk_exception(paddleocr, "InvalidRequestError"),
         JobFailedError=_sdk_exception(paddleocr, "JobFailedError"),
         RequestTimeoutError=_sdk_exception(paddleocr, "RequestTimeoutError"),
         ResponseFormatError=_sdk_exception(paddleocr, "ResponseFormatError"),
@@ -102,6 +105,7 @@ def _build_sdk_from_private_modules(import_module: ImportModule) -> PaddleOCRAPI
         PaddleOCRVLOptions=_sdk_object(models, "PaddleOCRVLOptions"),
         APIError=_sdk_exception(errors, "APIError"),
         AuthError=_sdk_exception(errors, "AuthError"),
+        InvalidRequestError=_sdk_exception(errors, "InvalidRequestError"),
         JobFailedError=_sdk_exception(errors, "JobFailedError"),
         RequestTimeoutError=_sdk_exception(errors, "RequestTimeoutError"),
         ResponseFormatError=_sdk_exception(errors, "ResponseFormatError"),
@@ -175,6 +179,7 @@ PPStructureV3Options = _SDK.PPStructureV3Options
 PaddleOCRVLOptions = _SDK.PaddleOCRVLOptions
 APIError = _SDK.APIError
 AuthError = _SDK.AuthError
+InvalidRequestError = _SDK.InvalidRequestError
 JobFailedError = _SDK.JobFailedError
 RequestTimeoutError = _SDK.RequestTimeoutError
 ResponseFormatError = _SDK.ResponseFormatError

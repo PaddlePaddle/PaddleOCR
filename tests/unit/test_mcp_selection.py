@@ -12,6 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import importlib.util
+import sys
+import types
+
 import pytest
 
 from paddleocr_mcp.selection import resolve_model, tool_for_model
@@ -27,3 +31,41 @@ def test_vl_18_supported_providers(provider):
 def test_vl_18_rejected_for_qianfan():
     with pytest.raises(ValueError, match="qianfan"):
         resolve_model("PaddleOCR-VL-1.8", "qianfan")
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 10),
+    reason="paddleocr_mcp inference requires Python >= 3.10",
+)
+def test_vl_18_aistudio_inference_instantiation(monkeypatch):
+    if importlib.util.find_spec("httpx") is None:
+        monkeypatch.setitem(sys.modules, "httpx", types.ModuleType("httpx"))
+
+    from paddleocr._api_client.models import Model
+    from paddleocr_mcp.inference.factory import create_inference
+
+    model = resolve_model("PaddleOCR-VL-1.8", "aistudio")
+    inference = create_inference(model=model, provider="aistudio", token="test-token")
+    assert inference._model is Model.PADDLE_OCR_VL_18
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 10),
+    reason="paddleocr_mcp inference requires Python >= 3.10",
+)
+def test_vl_18_aistudio_inference_reports_outdated_paddleocr(monkeypatch):
+    if importlib.util.find_spec("httpx") is None:
+        monkeypatch.setitem(sys.modules, "httpx", types.ModuleType("httpx"))
+
+    from paddleocr._api_client.errors import InvalidRequestError
+    from paddleocr_mcp.inference.paddleocr_vl import aistudio as vl_aistudio
+
+    def _raise_unsupported(model):
+        raise InvalidRequestError(f"Unsupported model: {model}")
+
+    monkeypatch.setattr(vl_aistudio, "resolve_document_model", _raise_unsupported)
+
+    with pytest.raises(ValueError, match="upgrade 'paddleocr'"):
+        vl_aistudio.PaddleOCRVLAIStudioInference(
+            token="test-token", model="PaddleOCR-VL-1.8"
+        )
