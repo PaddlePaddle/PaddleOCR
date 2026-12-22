@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import asyncio
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
@@ -19,6 +20,7 @@ from threading import Thread
 import pytest
 
 from paddleocr._api_client._http import API_PATH, DEFAULT_BASE_URL, HTTPClient
+from paddleocr._api_client.async_client import AsyncPaddleOCRClient
 from paddleocr._api_client.client import PaddleOCRClient
 from paddleocr._api_client.errors import (
     APIError,
@@ -262,3 +264,49 @@ def test_paddleocr_client_client_platform_header(monkeypatch):
 
     assert job.job_id == "job-1"
     assert fake_session.captured_headers["Client-Platform"] == "my-app"
+
+
+def test_submit_document_parsing_defaults_to_vl_18(mock_server):
+    base_url, handler = mock_server
+    with PaddleOCRClient(token="token", base_url=base_url) as client:
+        job = client.submit_document_parsing(file_url="https://example.test/input.pdf")
+
+    body = json.loads(handler.requests_log[0]["body"])
+    assert job.model == Model.PADDLE_OCR_VL_18.value
+    assert body["model"] == "PaddleOCR-VL-1.8"
+
+
+def test_submit_document_parsing_vl_18(mock_server):
+    base_url, handler = mock_server
+    with PaddleOCRClient(token="token", base_url=base_url) as client:
+        job = client.submit_document_parsing(
+            model="PaddleOCR-VL-1.8", file_url="https://example.test/input.pdf"
+        )
+
+    body = json.loads(handler.requests_log[0]["body"])
+    assert job.model == Model.PADDLE_OCR_VL_18.value
+    assert body["model"] == "PaddleOCR-VL-1.8"
+
+
+def test_async_submit_document_parsing_defaults_to_vl_18(mock_server):
+    base_url, handler = mock_server
+
+    async def _run():
+        async with AsyncPaddleOCRClient(token="token", base_url=base_url) as client:
+            default_job = await client.submit_document_parsing(
+                file_url="https://example.test/default.pdf"
+            )
+            explicit_job = await client.submit_document_parsing(
+                model="PaddleOCR-VL-1.8",
+                file_url="https://example.test/explicit.pdf",
+            )
+            return default_job, explicit_job
+
+    default_job, explicit_job = asyncio.run(_run())
+
+    default_body = json.loads(handler.requests_log[0]["body"])
+    explicit_body = json.loads(handler.requests_log[1]["body"])
+    assert default_job.model == Model.PADDLE_OCR_VL_18.value
+    assert explicit_job.model == Model.PADDLE_OCR_VL_18.value
+    assert default_body["model"] == "PaddleOCR-VL-1.8"
+    assert explicit_body["model"] == "PaddleOCR-VL-1.8"

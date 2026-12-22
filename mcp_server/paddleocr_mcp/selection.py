@@ -39,8 +39,6 @@ SUPPORTED_MODELS = frozenset(
     }
 )
 
-_AISTUDIO_UNSUPPORTED_MODELS = frozenset({"PaddleOCR-VL-1.8"})
-
 _MODEL_TOOLS: dict[str, str] = {
     "PP-OCRv5": "ocr",
     "PP-OCRv5-latin": "ocr",
@@ -62,11 +60,8 @@ def resolve_model(model: Optional[str], provider: str) -> str:
     """Validate and normalize the user-facing model name."""
     normalized = (model or DEFAULT_MODEL).strip()
     normalized_provider = normalize_provider(provider)
-    supported_models = SUPPORTED_MODELS
-    if normalized_provider is InferenceProvider.AISTUDIO:
-        supported_models = supported_models - _AISTUDIO_UNSUPPORTED_MODELS
-    if normalized not in supported_models:
-        supported = ", ".join(sorted(supported_models))
+    if normalized not in SUPPORTED_MODELS:
+        supported = ", ".join(sorted(SUPPORTED_MODELS))
         raise ValueError(
             f"Unsupported model: {normalized!r}. Supported models: {supported}."
         )

@@ -35,7 +35,7 @@ metadata:
 
 ## Usage
 
-Use local inference when the user requests local or offline processing, or explicitly asks for PaddleOCR-VL-1.8. For other requests, use the cloud API.
+Use local inference when the user requests local or offline processing. For other requests, use the cloud API (which defaults to PaddleOCR-VL-1.8).
 
 ### Local PaddleOCR-VL-1.8
 
