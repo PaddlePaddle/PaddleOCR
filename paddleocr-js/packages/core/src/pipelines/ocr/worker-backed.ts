@@ -86,7 +86,8 @@ export class WorkerBackedPaddleOCR {
         })
         .catch((error: unknown) => {
           this.initPromise = null;
-          this.transportClient.dispose();
+          // A later initialize() can create a fresh worker on the same transport.
+          this.transportClient.disposeWorker();
           throw error;
         });
     }
@@ -127,10 +128,12 @@ export class WorkerBackedPaddleOCR {
       return;
     }
     this.disposed = true;
-    try {
-      await this.transportClient.request("dispose", {});
-    } catch {
-      // Transport disposal is authoritative even if the worker cannot respond.
+    if (this.lastInitializationSummary) {
+      try {
+        await this.transportClient.request("dispose", {});
+      } catch {
+        // Transport disposal is authoritative even if the worker cannot respond.
+      }
     }
     this.transportClient.dispose();
   }

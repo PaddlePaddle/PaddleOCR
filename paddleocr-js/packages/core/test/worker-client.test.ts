@@ -89,6 +89,21 @@ describe("worker transport client", () => {
     await expect(responsePromise).resolves.toEqual({ ok: true });
   });
 
+  it("drops only the failed request when postMessage throws", async () => {
+    const { worker, client } = createClientWithWorker();
+    const first = client.request("predict", {});
+    const error = new DOMException("Cannot clone payload", "DataCloneError");
+    worker.postMessage = () => {
+      throw error;
+    };
+
+    await expect(client.request("predict", {})).rejects.toBe(error);
+    expect(client["pending"].size).toBe(1);
+    worker.onmessage({ data: createTransportSuccess(1, "first") });
+    await expect(first).resolves.toBe("first");
+    expect(client["pending"].size).toBe(0);
+  });
+
   it("rejects all pending requests when the worker errors", async () => {
     const { worker, client } = createClientWithWorker();
 

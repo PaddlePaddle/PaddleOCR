@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createTransportError, createTransportSuccess } from "../src/worker/protocol";
+
 const sourceToWorkerPayload = vi.fn();
 
 vi.mock("../src/platform/browser", () => ({
@@ -196,38 +198,80 @@ describe("worker-backed OCR adapter", () => {
     );
   });
 
-  it("disposes the transport after initialization failures and allows retrying", async () => {
-    const { WorkerBackedPaddleOCR } = await import("../src/pipelines/ocr/worker-backed");
-    const transportClient = {
-      request: vi
-        .fn()
-        .mockRejectedValueOnce(new Error("init failed"))
-        .mockResolvedValueOnce({
-          summary: { backend: "wasm" },
-          modelConfig: { det: {}, rec: {} }
-        }),
-      dispose: vi.fn()
-    };
+  it("retries initialization with a new worker after the first one fails", async () => {
+    const { createWorkerBackedPaddleOCR } = await import("../src/pipelines/ocr/worker-backed");
+    const first = { postMessage: vi.fn(), terminate: vi.fn(), onmessage: vi.fn() };
+    const second = { postMessage: vi.fn(), terminate: vi.fn(), onmessage: vi.fn() };
+    second.postMessage.mockImplementation(({ requestId }) => {
+      queueMicrotask(() =>
+        second.onmessage({
+          data: createTransportSuccess(requestId, {
+            summary: { backend: "wasm" },
+            modelConfig: { det: {}, rec: {} }
+          })
+        })
+      );
+    });
+    const createWorker = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
+    const ocr = createWorkerBackedPaddleOCR(createWorkerBackedOptions(), { createWorker });
 
-    const ocr = new WorkerBackedPaddleOCR(createWorkerBackedOptions(), transportClient);
+    const failed = ocr.initialize();
+    first.onmessage({
+      data: createTransportError(
+        first.postMessage.mock.calls[0][0].requestId,
+        new Error("init failed")
+      )
+    });
+    await expect(failed).rejects.toThrow("init failed");
+    expect(first.terminate).toHaveBeenCalledTimes(1);
 
-    await expect(ocr.initialize()).rejects.toThrow("init failed");
-    expect(transportClient.dispose).toHaveBeenCalledTimes(1);
-    await expect(ocr.initialize()).resolves.toEqual({ backend: "wasm" });
+    await expect(Promise.all([ocr.initialize(), ocr.initialize()])).resolves.toEqual([
+      { backend: "wasm" },
+      { backend: "wasm" }
+    ]);
+    expect(second.postMessage).toHaveBeenCalledTimes(1);
   });
 
   it("swallows dispose request failures and rejects use after disposal", async () => {
     const { WorkerBackedPaddleOCR } = await import("../src/pipelines/ocr/worker-backed");
     const transportClient = {
-      request: vi.fn().mockRejectedValue(new Error("worker already gone")),
+      request: vi
+        .fn()
+        .mockResolvedValueOnce({ summary: { backend: "wasm" }, modelConfig: {} })
+        .mockRejectedValue(new Error("worker already gone")),
       dispose: vi.fn()
     };
 
     const ocr = new WorkerBackedPaddleOCR(createWorkerBackedOptions(), transportClient);
 
+    await ocr.initialize();
     await expect(ocr.dispose()).resolves.toBeUndefined();
     expect(transportClient.request).toHaveBeenCalledWith("dispose", {});
     expect(transportClient.dispose).toHaveBeenCalledTimes(1);
     await expect(ocr.predict({}, {})).rejects.toThrow(/worker instance has been disposed/i);
+  });
+
+  it("does not create a worker to dispose a lazy instance", async () => {
+    const { createWorkerBackedPaddleOCR } = await import("../src/pipelines/ocr/worker-backed");
+    const createWorker = vi.fn();
+    const ocr = createWorkerBackedPaddleOCR(createWorkerBackedOptions(), { createWorker });
+
+    await ocr.dispose();
+    expect(createWorker).not.toHaveBeenCalled();
+    await expect(ocr.initialize()).rejects.toThrow(/worker instance has been disposed/i);
+  });
+
+  it("releases a worker with a pending initialization without waiting for a reply", async () => {
+    const { createWorkerBackedPaddleOCR } = await import("../src/pipelines/ocr/worker-backed");
+    const worker = { postMessage: vi.fn(), terminate: vi.fn() };
+    const createWorker = vi.fn().mockReturnValue(worker);
+    const ocr = createWorkerBackedPaddleOCR(createWorkerBackedOptions(), { createWorker });
+    const init = ocr.initialize();
+    const disposal = ocr.dispose();
+
+    expect(worker.postMessage).toHaveBeenCalledTimes(1);
+    await expect(init).rejects.toThrow(/transport client has been disposed/i);
+    await disposal;
+    expect(worker.terminate).toHaveBeenCalledTimes(1);
   });
 });
