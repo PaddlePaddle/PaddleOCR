@@ -60,8 +60,8 @@ class PaddleOCRVLAIStudioInference(Inference):
         except InvalidRequestError as e:
             raise ValueError(
                 f"Model {model!r} is not supported by the installed 'paddleocr' "
-                "package. Please upgrade 'paddleocr' (e.g. paddleocr>=3.8.1 for "
-                "PaddleOCR-VL-1.8)."
+                "package. Please upgrade 'paddleocr' to a release that supports "
+                f"{model!r}."
             ) from e
         self._client = None
 

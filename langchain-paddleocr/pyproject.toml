@@ -11,7 +11,7 @@ readme = "README.md"
 license = { text = "Apache License 2.0" }
 requires-python = ">=3.10"
 dependencies = [
-    "paddleocr>=3.8.1",
+    "paddleocr>=3.7.0",
     "langchain-core>=1.2.5,<2.0.0",
     "pydantic>=2.0.0,<3.0.0",
 ]

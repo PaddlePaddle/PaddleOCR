@@ -21,7 +21,7 @@ PaddleOCR 提供官方 Agent Skills，将 OCR 与文档解析任务的触发规�
 ## 安装前准备
 
 1. 请确保执行 Skill 的设备已安装 Python 3.9 或以上版本。
-2. 使用云 API 时，安装 `paddleocr>=3.7.0`（在云端使用 `PaddleOCR-VL-1.8` 需 `paddleocr>=3.8.1`），并在 [AI Studio](https://aistudio.baidu.com/account/accessToken) 获取 access token。
+2. 使用云 API 时，安装 `paddleocr>=3.7.0`，并在 [AI Studio](https://aistudio.baidu.com/account/accessToken) 获取 access token。
 3. 使用本地 PaddleOCR-VL-1.8 时，安装 `paddleocr[doc-parser]>=3.8.0` 和[受支持的推理引擎](../pipeline_usage/PaddleOCR-VL.md)。本地推理无需 access token。
 
 ## 安装到 AI 应用
