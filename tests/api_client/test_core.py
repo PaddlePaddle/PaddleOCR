@@ -155,6 +155,9 @@ def test_core_selects_document_options_by_model():
     with pytest.raises(InvalidRequestError):
         resolve_document_options(Model.PADDLE_OCR_VL_16, PPStructureV3Options())
 
+    with pytest.raises(InvalidRequestError):
+        resolve_document_options(Model.PADDLE_OCR_VL_18, PPStructureV3Options())
+
 
 def test_core_validates_input_source_and_job_task():
     validate_input_source("https://example.test/file.pdf", None)
