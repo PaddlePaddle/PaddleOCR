@@ -76,7 +76,12 @@ export class WorkerTransportClient {
 
     return new Promise((resolve, reject) => {
       this.pending.set(requestId, { resolve, reject });
-      worker.postMessage(createTransportRequest(type, payload, requestId), transferables);
+      try {
+        worker.postMessage(createTransportRequest(type, payload, requestId), transferables);
+      } catch (error) {
+        this.pending.delete(requestId);
+        throw error;
+      }
     });
   }
 
