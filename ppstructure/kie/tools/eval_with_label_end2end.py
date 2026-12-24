@@ -120,11 +120,14 @@ def eval_e2e(args):
     hit = 0
     ed_sum = 0
 
-    for img_name in dt_results:
-        gt_info = gt_results[img_name]
+    unknown_images = dt_results.keys() - gt_results.keys()
+    if unknown_images:
+        raise KeyError(f"No ground truth for {min(unknown_images)}")
+
+    for img_name, gt_info in gt_results.items():
         gt_count += len(gt_info)
 
-        dt_info = dt_results[img_name]
+        dt_info = dt_results.get(img_name, [])
         dt_count += len(dt_info)
 
         dt_match = [False] * len(dt_info)
