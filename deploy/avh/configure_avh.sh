@@ -47,7 +47,7 @@ mkdir -p "${CMSIS_PATH}"
 
 CMSIS_SHA="977abe9849781a2e788b02282986480ff4e25ea6"
 CMSIS_SHASUM="86c88d9341439fbb78664f11f3f25bc9fda3cd7de89359324019a4d87d169939eea85b7fdbfa6ad03aa428c6b515ef2f8cd52299ce1959a5444d4ac305f934cc"
-CMSIS_URL="http://github.com/ARM-software/CMSIS_5/archive/${CMSIS_SHA}.tar.gz"
+CMSIS_URL="https://github.com/ARM-software/CMSIS_5/archive/${CMSIS_SHA}.tar.gz"
 DOWNLOAD_PATH="/tmp/${CMSIS_SHA}.tar.gz"
 
 wget ${CMSIS_URL} -O "${DOWNLOAD_PATH}"
