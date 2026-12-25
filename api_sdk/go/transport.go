@@ -232,7 +232,10 @@ func (c *Client) getBatchStatus(ctx context.Context, batchID string) (*BatchStat
 	if err := json.Unmarshal(apiResp.Data, &payload); err != nil {
 		return nil, &ResponseFormatError{PaddleOCRAPIError{Message: "batch response is malformed", Cause: err}}
 	}
-	result := &BatchStatus{BatchID: batchID}
+	if payload.ExtractResult == nil {
+		return nil, &ResponseFormatError{PaddleOCRAPIError{Message: "batch response is missing extractResult"}}
+	}
+	result := &BatchStatus{BatchID: batchID, Jobs: make([]*JobStatus, 0, len(payload.ExtractResult))}
 	for _, item := range payload.ExtractResult {
 		jobID := item.JobID
 		if jobID == "" {
