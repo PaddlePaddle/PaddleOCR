@@ -22,7 +22,7 @@ from paddleocr._api_client._core import (
     resolve_ocr_model,
     validate_input_source,
 )
-from paddleocr._api_client.errors import InvalidRequestError
+from paddleocr._api_client.errors import InvalidRequestError, ResultParseError
 from paddleocr._api_client.models import (
     Model,
     OCROptions,
@@ -74,6 +74,23 @@ def test_paddleocr_vl_options_include_service_parameters_and_extra_options():
         "outputFormats": ["docx"],
         "futureOption": "enabled",
     }
+
+
+@pytest.mark.parametrize(
+    "parser, pages_key",
+    [
+        (parse_ocr_result, "ocrResults"),
+        (parse_doc_parsing_result, "layoutParsingResults"),
+    ],
+)
+def test_result_parsers_require_page_arrays(parser, pages_key):
+    for result in (None, [], {pages_key: {}}, {pages_key: ""}):
+        with pytest.raises(ResultParseError):
+            parser("job", [{"result": result}])
+
+    empty = parser("job", [{"result": {pages_key: [], "dataInfo": {"numPages": 0}}}])
+    assert empty.pages == []
+    assert empty.data_info == {"numPages": 0}
 
 
 def test_result_parsers_preserve_raw_fields_and_data_info():
