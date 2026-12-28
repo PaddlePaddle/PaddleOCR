@@ -61,7 +61,7 @@ x1, y1, x2, y2, x3, y3, x4, y4, annotation
 
 
 ## Train
-1. config the `dataset['train']['dataset'['data_path']'`,`dataset['validate']['dataset'['data_path']`in [config/icdar2015_resnet18_fpn_DBhead_polyLR.yaml](cconfig/icdar2015_resnet18_fpn_DBhead_polyLR.yaml)
+1. config the `dataset['train']['dataset'['data_path']'`,`dataset['validate']['dataset'['data_path']`in [config/icdar2015_resnet18_fpn_DBhead_polyLR.yaml](config/icdar2015_resnet18_FPN_DBhead_polyLR.yaml)
 * . single gpu train
 ```bash
 bash single_gpu_train.sh
