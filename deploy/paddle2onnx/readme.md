@@ -36,7 +36,7 @@ python3 -m pip install onnxruntime
 
 - Paddle model download
 
-There are two ways to obtain the Paddle model: Download the prediction model provided by PaddleOCR in [model_list](../../doc/doc_en/models_list_en.md);
+There are two ways to obtain the Paddle model: Download the prediction model provided by PaddleOCR in [model_list](../../docs/version2.x/ppstructure/models_list.en.md);
 Refer to [Model Export Instructions](../../doc/doc_en/inference_en.md#1-convert-training-model-to-inference-model) to convert the trained weights to inference_model.
 
 Take the PP-OCRv3 detection, recognition, and classification model as an example:
