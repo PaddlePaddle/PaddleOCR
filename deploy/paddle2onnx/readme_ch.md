@@ -18,7 +18,7 @@ cd PaddleOCR && python3 -m pip install -e .
 ###  Paddle2ONNX
 
 Paddle2ONNX 支持将 PaddlePaddle 模型格式转化到 ONNX 模型格式，算子目前稳定支持导出 ONNX Opset 9~18，部分Paddle算子支持更低的ONNX Opset转换。
-更多细节可参考 [Paddle2ONNX](https://github.com/PaddlePaddle/Paddle2ONNX/blob/develop/README_zh.md)
+更多细节可参考 [Paddle2ONNX](https://github.com/PaddlePaddle/Paddle2ONNX/blob/develop/README.md)
 
 - 安装 Paddle2ONNX
 ```
@@ -35,7 +35,7 @@ python3 -m pip install onnxruntime
 
 - Paddle 模型下载
 
-有两种方式获取Paddle静态图模型：在 [model_list](../../doc/doc_ch/models_list.md) 中下载PaddleOCR提供的预测模型；
+有两种方式获取Paddle静态图模型：在 [model_list](../../docs/version2.x/ppstructure/models_list.md) 中下载PaddleOCR提供的预测模型；
 参考[模型导出说明](../../doc/doc_ch/inference.md#训练模型转inference模型)把训练好的权重转为 inference_model。
 
 以 PP-OCRv3 中文检测、识别、分类模型为例：
