@@ -94,12 +94,19 @@ class Poller:
         return parse_batch_status(batch_id, data)
 
 
+def _parse_result_line(line_obj: dict, pages_key: str) -> dict:
+    result = line_obj["result"]
+    if not isinstance(result, dict) or not isinstance(result.get(pages_key), list):
+        raise ResultParseError(f"Expected 'result.{pages_key}' to be an array.")
+    return result
+
+
 def parse_ocr_result(job_id: str, jsonl_data: list) -> OCRResult:
     try:
         pages = []
         data_info = {}
         for line_obj in jsonl_data:
-            result = line_obj["result"]
+            result = _parse_result_line(line_obj, "ocrResults")
             if isinstance(result.get("dataInfo"), dict):
                 data_info.update(result["dataInfo"])
             for item in result["ocrResults"]:
@@ -126,7 +133,7 @@ def parse_doc_parsing_result(job_id: str, jsonl_data: list) -> DocParsingResult:
         pages = []
         data_info = {}
         for line_obj in jsonl_data:
-            result = line_obj["result"]
+            result = _parse_result_line(line_obj, "layoutParsingResults")
             if isinstance(result.get("dataInfo"), dict):
                 data_info.update(result["dataInfo"])
             for item in result["layoutParsingResults"]:
