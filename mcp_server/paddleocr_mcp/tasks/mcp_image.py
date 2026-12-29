@@ -40,7 +40,7 @@ def _mime_type_from_image_bytes(data: bytes) -> str:
     return "image/jpeg"
 
 
-def normalize_mcp_image_payload(raw: str) -> Optional[Tuple[str, str]]:
+async def normalize_mcp_image_payload(raw: str) -> Optional[Tuple[str, str]]:
     """Convert provider image payloads to MCP ImageContent (base64 + mimeType)."""
     value = raw.strip()
     if not value:
@@ -48,8 +48,8 @@ def normalize_mcp_image_payload(raw: str) -> Optional[Tuple[str, str]]:
 
     if is_url(value):
         try:
-            with httpx.Client(timeout=30.0) as client:
-                response = client.get(value)
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.get(value)
                 response.raise_for_status()
             data = response.content
             return (
