@@ -397,7 +397,7 @@ class PPChatOCRv4Doc(PaddleXPipelineWrapper):
                 "text_rec_score_thresh"
             ],
             "SubPipelines.LayoutParser.SubPipelines.SealRecognition.SubPipelines.SealOCR.SubModules.TextDetection.limit_side_len": self._params[
-                "text_det_limit_side_len"
+                "seal_det_limit_side_len"
             ],
             "SubPipelines.LayoutParser.SubPipelines.SealRecognition.SubPipelines.SealOCR.SubModules.TextDetection.limit_type": self._params[
                 "seal_det_limit_type"
