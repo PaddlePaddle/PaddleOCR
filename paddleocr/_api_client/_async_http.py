@@ -125,18 +125,17 @@ class AsyncHTTPClient:
             form.add_field("batchId", batch_id)
 
         with open(file_path, "rb") as f:
-            file_data = f.read()
-        form.add_field(
-            "file",
-            file_data,
-            filename=os.path.basename(file_path),
-        )
-
-        await self._ensure_session()
-        async with self._session.post(self._jobs_url, data=form) as resp:
-            await self._raise_for_response(resp)
-            data = await self._response_data(resp)
-            return extract_job_id(data)
+            form.add_field(
+                "file",
+                f,
+                filename=os.path.basename(file_path),
+                content_type="application/octet-stream",
+            )
+            await self._ensure_session()
+            async with self._session.post(self._jobs_url, data=form) as resp:
+                await self._raise_for_response(resp)
+                data = await self._response_data(resp)
+                return extract_job_id(data)
 
     async def get_job_status(self, job_id: str) -> Dict[str, Any]:
         await self._ensure_session()
