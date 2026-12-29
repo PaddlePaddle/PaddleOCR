@@ -131,3 +131,46 @@ def test_save_document_parsing_result_resources_sorts_and_validates_keys(
         )
         with pytest.raises(InvalidRequestError):
             client.save_document_parsing_result_resources(bad_result, str(tmp_path))
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_save_document_parsing_result_resources_keeps_duplicate_names(
+    tmp_path, monkeypatch, overwrite
+):
+    def fake_get(url, timeout):
+        return _Response(url.encode())
+
+    monkeypatch.setattr("paddleocr._api_client._resources.requests.get", fake_get)
+    client = PaddleOCRClient(token="token")
+    result = DocParsingResult(
+        job_id="job-1",
+        pages=[
+            DocParsingPage(
+                markdown_text="",
+                markdown_images={"img.png": "https://example.test/first"},
+                output_images={"img.png": "https://example.test/rendered"},
+            ),
+            DocParsingPage(
+                markdown_text="",
+                markdown_images={"IMG.png": "https://example.test/second"},
+                output_images={"img-2.png": "https://example.test/named"},
+            ),
+        ],
+    )
+
+    paths = client.save_document_parsing_result_resources(
+        result, str(tmp_path), overwrite=overwrite
+    )
+
+    assert [Path(p).name for p in paths] == [
+        "img.png",
+        "img-3.png",
+        "IMG-4.png",
+        "img-2.png",
+    ]
+    assert [Path(p).read_bytes() for p in paths] == [
+        b"https://example.test/first",
+        b"https://example.test/rendered",
+        b"https://example.test/second",
+        b"https://example.test/named",
+    ]
