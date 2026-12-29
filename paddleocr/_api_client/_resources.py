@@ -96,26 +96,36 @@ def save_document_parsing_result_resources(
     if result is None:
         raise InvalidRequestError("document parsing result is required.")
     dest_dir = _require_existing_directory(destination)
+    resources = [
+        item
+        for page in result.pages
+        for images in (page.markdown_images, page.output_images)
+        for item in _iter_named_resources(images)
+    ]
+    # Reserve original names first so a duplicate cannot take a later page's name.
+    reserved = {name.casefold() for name, _ in resources}
+    next_suffix: Dict[str, int] = {}
     saved_paths = []
-    for page in result.pages:
-        for filename, resource_url in _iter_named_resources(page.markdown_images):
-            saved_paths.append(
-                save_resource(
-                    resource_url,
-                    str(dest_dir / filename),
-                    overwrite=overwrite,
-                    timeout=timeout,
-                )
+    for filename, resource_url in resources:
+        key = filename.casefold()
+        if key in next_suffix:
+            path = Path(filename)
+            while True:
+                filename = f"{path.stem}-{next_suffix[key]}{path.suffix}"
+                next_suffix[key] += 1
+                if filename.casefold() not in reserved:
+                    reserved.add(filename.casefold())
+                    break
+        else:
+            next_suffix[key] = 2
+        saved_paths.append(
+            save_resource(
+                resource_url,
+                str(dest_dir / filename),
+                overwrite=overwrite,
+                timeout=timeout,
             )
-        for filename, resource_url in _iter_named_resources(page.output_images):
-            saved_paths.append(
-                save_resource(
-                    resource_url,
-                    str(dest_dir / filename),
-                    overwrite=overwrite,
-                    timeout=timeout,
-                )
-            )
+        )
     return saved_paths
 
 
