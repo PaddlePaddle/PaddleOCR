@@ -136,24 +136,23 @@ class CANMetric(object):
         if word_probs is not None:
             word_pred = word_probs.argmax(2)
         word_pred = word_pred.cpu().detach().numpy()
-        word_scores = [
-            SequenceMatcher(
-                None, s1[: int(np.sum(s3))], s2[: int(np.sum(s3))], autojunk=False
-            ).ratio()
-            * (len(s1[: int(np.sum(s3))]) + len(s2[: int(np.sum(s3))]))
-            / len(s1[: int(np.sum(s3))])
-            / 2
-            for s1, s2, s3 in zip(word_label, word_pred, word_label_mask)
-        ]
-        batch_size = len(word_scores)
-        for i in range(batch_size):
-            if word_scores[i] == 1:
+        matched_words = 0
+        word_length = 0
+        for label, pred, mask in zip(word_label, word_pred, word_label_mask):
+            length = int(np.sum(mask))
+            matcher = SequenceMatcher(
+                None, label[:length], pred[:length], autojunk=False
+            )
+            matches = sum(block.size for block in matcher.get_matching_blocks())
+            matched_words += matches
+            word_length += length
+            if matches == length:
                 line_right += 1
-        self.word_rate = np.mean(word_scores)  # float
-        self.exp_rate = line_right / batch_size  # float
-        exp_length, word_length = word_label.shape[:2]
-        self.word_right.append(self.word_rate * word_length)
-        self.exp_right.append(self.exp_rate * exp_length)
+        exp_length = len(word_label)
+        self.word_rate = matched_words / word_length
+        self.exp_rate = line_right / exp_length
+        self.word_right.append(matched_words)
+        self.exp_right.append(line_right)
         self.word_total_length = self.word_total_length + word_length
         self.exp_total_num = self.exp_total_num + exp_length
 
