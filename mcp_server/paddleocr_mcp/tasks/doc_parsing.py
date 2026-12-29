@@ -25,7 +25,7 @@ from .mcp_image import normalize_mcp_image_payload
 
 
 class DocParsingTask(Task):
-    def _format_result(
+    async def _format_result(
         self,
         result: InferenceResult,
         detailed: bool,
@@ -48,7 +48,7 @@ class DocParsingTask(Task):
         images_mapping = result.images_mapping
 
         if return_images and images_mapping:
-            content_list = self._parse_markdown_with_images(
+            content_list = await self._parse_markdown_with_images(
                 markdown_text, images_mapping
             )
         else:
@@ -66,7 +66,7 @@ class DocParsingTask(Task):
             return content_list[0]
         return content_list
 
-    def _parse_markdown_with_images(
+    async def _parse_markdown_with_images(
         self, markdown_text: str, images_mapping: Dict[str, str]
     ) -> List[Union[TextContent, ImageContent]]:
         if not images_mapping:
@@ -83,7 +83,7 @@ class DocParsingTask(Task):
 
             img_src = match.group(1)
             if img_src in images_mapping:
-                payload = normalize_mcp_image_payload(images_mapping[img_src])
+                payload = await normalize_mcp_image_payload(images_mapping[img_src])
                 if payload is not None:
                     image_data, mime_type = payload
                     content_list.append(

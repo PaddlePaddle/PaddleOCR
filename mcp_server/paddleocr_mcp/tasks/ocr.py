@@ -29,7 +29,7 @@ class OCRTask(Task):
         return "ocr"
 
     @override
-    def _format_result(
+    async def _format_result(
         self, result: InferenceResult, detailed: bool, **kwargs
     ) -> Union[str, List[Union[TextContent, ImageContent]]]:
         if not isinstance(result, OCRResult):

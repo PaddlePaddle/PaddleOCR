@@ -36,7 +36,7 @@ class Task(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def _format_result(
+    async def _format_result(
         self, result: InferenceResult, detailed: bool, **kwargs
     ) -> ToolReturn:
         pass
@@ -94,7 +94,7 @@ class Task(abc.ABC):
         )
         result = await self._inference.predict(request)
 
-        return self._format_result(
+        return await self._format_result(
             result,
             detailed=(output_mode == "detailed"),
             return_images=return_images,
