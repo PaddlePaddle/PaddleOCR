@@ -522,7 +522,7 @@ class PPDocTranslation(PaddleXPipelineWrapper):
                 "seal_text_detection_model_dir"
             ],
             "SubPipelines.LayoutParser.SubPipelines.SealRecognition.SubPipelines.SealOCR.SubModules.TextDetection.limit_side_len": self._params[
-                "text_det_limit_side_len"
+                "seal_det_limit_side_len"
             ],
             "SubPipelines.LayoutParser.SubPipelines.SealRecognition.SubPipelines.SealOCR.SubModules.TextDetection.limit_type": self._params[
                 "seal_det_limit_type"
@@ -544,6 +544,9 @@ class PPDocTranslation(PaddleXPipelineWrapper):
             ],
             "SubPipelines.LayoutParser.SubPipelines.SealRecognition.SubPipelines.SealOCR.SubModules.TextRecognition.batch_size": self._params[
                 "seal_text_recognition_batch_size"
+            ],
+            "SubPipelines.LayoutParser.SubPipelines.SealRecognition.SubPipelines.SealOCR.SubModules.TextRecognition.score_thresh": self._params[
+                "seal_rec_score_thresh"
             ],
             "SubPipelines.LayoutParser.SubPipelines.FormulaRecognition.SubModules.FormulaRecognition.model_name": self._params[
                 "formula_recognition_model_name"
