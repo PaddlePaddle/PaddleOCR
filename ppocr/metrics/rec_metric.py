@@ -214,7 +214,8 @@ class LaTeXOCRMetric(object):
             if prediction == labels:
                 line_right += 1
             distance = compute_edit_distance(prediction, labels)
-            bleu_list.append(compute_bleu_score([prediction], [labels]))
+            if self.cal_bleu_score:
+                bleu_list.append(compute_bleu_score([prediction], [labels]))
             lev_dist.append(Levenshtein.normalized_distance(prediction, labels))
             if distance <= 1:
                 e1 += 1
