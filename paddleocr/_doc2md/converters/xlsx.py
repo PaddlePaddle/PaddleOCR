@@ -226,13 +226,20 @@ class XlsxConverter(BaseConverter):
                 html_parts = ["<table>"]
                 for row_idx in range(data_min_row, data_max_row + 1):
                     html_parts.append("<tr>")
+                    tag = "th" if row_idx == data_min_row else "td"
+                    empty_cell = f"<{tag}></{tag}>"
                     for col_idx in range(data_min_col, data_max_col + 1):
-                        cell = ws.cell(row_idx, col_idx)
                         mr = merge_map.get((row_idx, col_idx))
                         # Skip non-origin cells in a merged range
                         if mr and (row_idx, col_idx) != (mr.min_row, mr.min_col):
                             continue
-                        tag = "th" if row_idx == data_min_row else "td"
+                        # ws.cell() creates and retains a Cell for every gap in
+                        # a sparse sheet. Read the stored cells without filling it.
+                        cell = ws._cells.get((row_idx, col_idx))
+                        cell_images = image_map.get((row_idx - 1, col_idx - 1), ())
+                        if cell is None and not cell_images and mr is None:
+                            html_parts.append(empty_cell)
+                            continue
                         attrs = ""
                         if mr:
                             cs = (
@@ -251,7 +258,7 @@ class XlsxConverter(BaseConverter):
                                 attrs += f' rowspan="{rs}"'
 
                         # Cell text
-                        value = cell.value
+                        value = cell.value if cell is not None else None
                         text = str(value) if value is not None else ""
                         # Cell-level font formatting (bold/italic/underline/strikethrough)
                         if text:
@@ -282,7 +289,6 @@ class XlsxConverter(BaseConverter):
                                 pass
 
                         # Floating images
-                        cell_images = image_map.get((row_idx - 1, col_idx - 1), [])
                         img_html = ""
                         for img_obj in cell_images:
                             image_counter += 1
