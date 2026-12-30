@@ -130,9 +130,19 @@ export class PaddleOCRClient {
     } catch (error) {
       throw new InvalidRequestError(`Invalid resource URL: ${resourceUrl}`, { cause: error });
     }
+    if ((url.protocol !== "http:" && url.protocol !== "https:") || !url.hostname) {
+      throw new InvalidRequestError(`Invalid resource URL: ${resourceUrl}`);
+    }
     const target = await this.resolveDestination(url, destination, options);
     const content = await this.http.fetchResource(resourceUrl);
-    await writeFile(target, Buffer.from(content), { flag: options.overwrite ? "w" : "wx" });
+    try {
+      await writeFile(target, Buffer.from(content), { flag: options.overwrite ? "w" : "wx" });
+    } catch (error) {
+      if (!options.overwrite && (error as NodeJS.ErrnoException).code === "EEXIST") {
+        throw new InvalidRequestError(`Destination already exists: ${target}`, { cause: error });
+      }
+      throw error;
+    }
     return target;
   }
 
@@ -150,7 +160,7 @@ export class PaddleOCRClient {
     this.requireUniqueTargets(targets, options);
     const savedPaths: string[] = [];
     for (const [index, plan] of plans.entries()) {
-      await this.saveResourceUrl(plan.resourceUrl, targets[index], options);
+      await this.saveResourceUrl(plan.resourceUrl, targets[index], { overwrite: options.overwrite });
       savedPaths.push(targets[index]);
     }
     return savedPaths;
@@ -177,10 +187,16 @@ export class PaddleOCRClient {
   private collectMappedResourcePlans(resources: Record<string, string>): ResourceSavePlan[] {
     return Object.keys(resources)
       .sort()
-      .map((key) => ({
-        resourceUrl: resources[key],
-        filename: safeMapKeyFilename(key),
-      }));
+      .flatMap((key) => {
+        const resourceUrl = resources[key];
+        if (!resourceUrl) {
+          return [];
+        }
+        return [{
+          resourceUrl,
+          filename: safeMapKeyFilename(key),
+        }];
+      });
   }
 
   private async requireExistingDirectory(destination: string): Promise<void> {
@@ -226,7 +242,14 @@ export class PaddleOCRClient {
     } catch {
       destinationStat = undefined;
     }
-    const target = destinationStat?.isDirectory() ? join(destination, safeUrlBasename(url)) : destination;
+    let target: string;
+    if (options.filename !== undefined) {
+      target = join(destination, safeFilename(options.filename));
+    } else if (destinationStat?.isDirectory()) {
+      target = join(destination, safeUrlBasename(url));
+    } else {
+      target = destination;
+    }
     await this.requireWritableTarget(target, options);
     const parent = dirname(target);
     try {
@@ -374,6 +397,21 @@ function safeMapKeyFilename(key: string): string {
     throw new InvalidRequestError(`Unsafe resource filename: ${key}`);
   }
   return key;
+}
+
+function safeFilename(name: string): string {
+  if (
+    !name ||
+    name === "." ||
+    name === ".." ||
+    name.includes("/") ||
+    name.includes("\\") ||
+    name.includes("\0") ||
+    basename(name) !== name
+  ) {
+    throw new InvalidRequestError(`Unsafe resource filename: ${name}`);
+  }
+  return name;
 }
 
 function safeUrlBasename(url: URL): string {
