@@ -15,6 +15,7 @@
 import json
 import os
 from typing import Any, Dict, Optional
+from urllib.parse import quote
 
 import aiohttp
 
@@ -140,13 +141,17 @@ class AsyncHTTPClient:
 
     async def get_job_status(self, job_id: str) -> Dict[str, Any]:
         await self._ensure_session()
-        async with self._session.get(f"{self._jobs_url}/{job_id}") as resp:
+        async with self._session.get(
+            f"{self._jobs_url}/{quote(job_id, safe='')}"
+        ) as resp:
             await self._raise_for_response(resp)
             return await self._response_data(resp)
 
     async def get_batch_status(self, batch_id: str) -> Dict[str, Any]:
         await self._ensure_session()
-        async with self._session.get(f"{self._jobs_url}/batch/{batch_id}") as resp:
+        async with self._session.get(
+            f"{self._jobs_url}/batch/{quote(batch_id, safe='')}"
+        ) as resp:
             await self._raise_for_response(resp)
             return await self._response_data(resp)
 
@@ -168,7 +173,7 @@ class AsyncHTTPClient:
         if 200 <= resp.status < 300:
             return
         try:
-            body = await resp.json()
+            body = await resp.json(content_type=None)
             msg = (
                 extract_api_message_from_payload(body)
                 if isinstance(body, dict)
@@ -182,7 +187,7 @@ class AsyncHTTPClient:
 
     async def _response_data(self, resp) -> Dict[str, Any]:
         try:
-            payload = await resp.json()
+            payload = await resp.json(content_type=None)
         except Exception as e:
             raise ResponseFormatError(f"Response body is not valid JSON: {e}") from e
         return unwrap_api_response(payload, resp.status)
