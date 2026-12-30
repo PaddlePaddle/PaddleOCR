@@ -15,6 +15,7 @@
 import json
 import os
 from typing import Any, Dict, Optional
+from urllib.parse import quote
 
 import requests
 
@@ -159,7 +160,7 @@ class HTTPClient:
     def get_job_status(self, job_id: str) -> Dict[str, Any]:
         try:
             resp = self._session.get(
-                f"{self._jobs_url}/{job_id}",
+                f"{self._jobs_url}/{quote(job_id, safe='')}",
                 timeout=self._timeout,
             )
         except requests.Timeout as e:
@@ -172,7 +173,7 @@ class HTTPClient:
     def get_batch_status(self, batch_id: str) -> Dict[str, Any]:
         try:
             resp = self._session.get(
-                f"{self._jobs_url}/batch/{batch_id}",
+                f"{self._jobs_url}/batch/{quote(batch_id, safe='')}",
                 timeout=self._timeout,
             )
         except requests.Timeout as e:
