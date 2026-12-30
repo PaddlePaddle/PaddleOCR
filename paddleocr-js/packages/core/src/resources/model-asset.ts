@@ -58,8 +58,9 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 export function normalizeModelAsset(assetName: string, asset: unknown): ModelAsset {
   if (isNonEmptyString(asset)) {
-    const resolvedAsset = DEFAULT_MODEL_ASSETS[asset];
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard for missing Record key
+    const resolvedAsset = Object.prototype.hasOwnProperty.call(DEFAULT_MODEL_ASSETS, asset)
+      ? DEFAULT_MODEL_ASSETS[asset]
+      : undefined;
     if (!resolvedAsset) {
       throw new Error(`Asset "${assetName}" references unknown model asset "${asset}".`);
     }
@@ -69,7 +70,7 @@ export function normalizeModelAsset(assetName: string, asset: unknown): ModelAss
   if (!isObject(asset)) {
     throw new Error(`Asset "${assetName}" must be an object.`);
   }
-  if (!isNonEmptyString(asset.url)) {
+  if (!isNonEmptyString(asset.url) || asset.url.trim().length === 0) {
     throw new Error(`Asset "${assetName}" must define url.`);
   }
 
@@ -95,7 +96,9 @@ export function normalizeAssets(
 // --- Model loading ---
 
 export function getModelEntryPath(slot: string): string | null {
-  return MODEL_ENTRY_PATHS[slot] || null;
+  return Object.prototype.hasOwnProperty.call(MODEL_ENTRY_PATHS, slot)
+    ? MODEL_ENTRY_PATHS[slot]
+    : null;
 }
 
 export function assertModelResourceSlot(kind: string, slot: string, value: unknown): void {

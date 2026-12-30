@@ -355,8 +355,9 @@ function emitPipelineWarnings(warnings: string[], behavior: "warn" | "ignore" | 
 }
 
 function resolveModelAssetByName(_modelRole: string, modelName: string): ModelAsset {
-  const asset = DEFAULT_MODEL_ASSETS[modelName];
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard for missing Record key
+  const asset = Object.prototype.hasOwnProperty.call(DEFAULT_MODEL_ASSETS, modelName)
+    ? DEFAULT_MODEL_ASSETS[modelName]
+    : undefined;
   if (!asset) {
     throw new Error(`Unknown model asset "${modelName}".`);
   }
