@@ -40,17 +40,19 @@ export function parseInferenceConfigText(text: string): YamlObject {
 }
 
 export function parseScaleValue(rawScale: unknown, fallback: number): number {
-  if (typeof rawScale === "number") return rawScale;
+  if (typeof rawScale === "number") return Number.isFinite(rawScale) ? rawScale : fallback;
   if (typeof rawScale !== "string") return fallback;
   const normalized = rawScale.replace(/\s/g, "");
+  if (normalized === "") return fallback;
   const direct = Number(normalized);
-  if (!Number.isNaN(direct)) return direct;
+  if (Number.isFinite(direct)) return direct;
   const divParts = normalized.split("/");
   if (divParts.length === 2) {
     const numerator = Number(divParts[0].replace(/\.+$/, ""));
     const denominator = Number(divParts[1].replace(/\.+$/, ""));
-    if (!Number.isNaN(numerator) && !Number.isNaN(denominator) && denominator !== 0) {
-      return numerator / denominator;
+    if (Number.isFinite(numerator) && Number.isFinite(denominator) && denominator !== 0) {
+      const result = numerator / denominator;
+      if (Number.isFinite(result)) return result;
     }
   }
   return fallback;
@@ -68,10 +70,12 @@ export function getTransformOp(
   return null;
 }
 
-function findModelNameInYamlNode(value: YamlValue): string | null {
+function findModelNameInYamlNode(value: YamlValue, seen: WeakSet<object>): string | null {
   if (Array.isArray(value)) {
+    if (seen.has(value)) return null;
+    seen.add(value);
     for (const item of value) {
-      const match = findModelNameInYamlNode(item);
+      const match = findModelNameInYamlNode(item, seen);
       if (match) return match;
     }
     return null;
@@ -80,12 +84,14 @@ function findModelNameInYamlNode(value: YamlValue): string | null {
   if (!isPlainObject(value)) {
     return null;
   }
+  if (seen.has(value)) return null;
+  seen.add(value);
 
   for (const [key, childValue] of Object.entries(value)) {
     if (key === "model_name" && typeof childValue === "string" && childValue.trim()) {
       return childValue;
     }
-    const match = findModelNameInYamlNode(childValue);
+    const match = findModelNameInYamlNode(childValue, seen);
     if (match) return match;
   }
 
@@ -104,7 +110,7 @@ export function extractInferenceModelName(configText: string): string | null {
     }
   }
 
-  return findModelNameInYamlNode(parsed);
+  return findModelNameInYamlNode(parsed, new WeakSet());
 }
 
 export function toBgrFloatCHWFromBgr(

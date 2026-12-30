@@ -13,9 +13,21 @@ function readString(bytes: Uint8Array, start: number, length: number): string {
   return output.replace(/\0.*$/, "").trim();
 }
 
-function readOctal(bytes: Uint8Array, start: number, length: number): number {
+function readOctalSize(
+  bytes: Uint8Array,
+  start: number,
+  length: number,
+  entryName: string
+): number {
   const raw = readString(bytes, start, length).replace(/\0/g, "").trim();
-  return raw ? Number.parseInt(raw, 8) : 0;
+  if (!raw || !/^[0-7]+$/.test(raw)) {
+    throw new Error(`Invalid tar size field for entry "${entryName}": "${raw}".`);
+  }
+  const size = Number.parseInt(raw, 8);
+  if (!Number.isSafeInteger(size)) {
+    throw new Error(`Invalid tar size field for entry "${entryName}": "${raw}".`);
+  }
+  return size;
 }
 
 function isEmptyBlock(bytes: Uint8Array, offset: number): boolean {
@@ -42,22 +54,33 @@ export function extractTarEntries(buffer: ArrayBuffer | Uint8Array): Map<string,
   const entries = new Map<string, Uint8Array>();
   let offset = 0;
 
-  while (offset + 512 <= bytes.length) {
+  while (offset < bytes.length) {
+    if (bytes.length - offset < 512) {
+      throw new Error(`Truncated tar archive: incomplete header at byte ${String(offset)}.`);
+    }
     if (isEmptyBlock(bytes, offset)) {
       break;
     }
 
     const name = normalizeEntryName(readString(bytes, offset, 100));
-    const size = readOctal(bytes, offset + 124, 12);
+    const size = readOctalSize(bytes, offset + 124, 12, name);
     const type = bytes[offset + 156];
     const dataStart = offset + 512;
     const dataEnd = dataStart + size;
+    const entryEnd = dataStart + Math.ceil(size / 512) * 512;
+
+    if (dataEnd > bytes.length) {
+      throw new Error(`Truncated tar archive: entry "${name}" data exceeds archive length.`);
+    }
+    if (entryEnd > bytes.length) {
+      throw new Error(`Truncated tar archive: entry "${name}" padding exceeds archive length.`);
+    }
 
     if (type !== 53 && type !== 120 && name && !isMetadataEntry(name)) {
       entries.set(name, bytes.slice(dataStart, dataEnd));
     }
 
-    offset = dataStart + Math.ceil(size / 512) * 512;
+    offset = entryEnd;
   }
 
   return entries;
