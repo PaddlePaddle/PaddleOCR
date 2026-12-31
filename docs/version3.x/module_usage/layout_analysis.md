@@ -41,6 +41,23 @@ paddleocr layout_detection \
     --model_name PP-DocLayoutV4
 ```
 
+### PP-DocLayoutV3
+
+PP-DocLayoutV3（对应论文 [RT-DocLayout](https://arxiv.org/abs/2606.23344)）是 PaddleOCR-VL-1.5 与 PaddleOCR-VL-1.6 使用的版面分析模型，基于 RT-DETR 架构，在单个查询式解码器中统一了文档元素分类、边界框检测、像素级分割与阅读顺序预测。
+
+- **联合几何与结构建模**：在同一解码器中同步预测版面元素类别、边界框、像素级掩码与阅读顺序，相比级联式方案在弯折、倾斜、透视变化等真实场景畸变下具备更强的鲁棒性。
+- **多引擎推理支持**：支持 `paddle_static`、`paddle_dynamic`、`transformers` 与 `onnxruntime` 等推理引擎，具体推理耗时与权重转换方法可参考本页 [推理引擎](#四推理引擎) 章节。
+
+更多模型详情与权重文件可参见 [Hugging Face 模型卡](https://huggingface.co/PaddlePaddle/PP-DocLayoutV3) 与 [论文列表](../../papers.md#paper-rt-doclayout)；如需基于自定义数据进行二次开发或模型微调，可参考本页后文的二次开发章节及 PaddleX 模型产线微调指南。
+
+使用 PaddleOCR CLI 单独运行 PP-DocLayoutV3：
+
+```bash
+paddleocr layout_detection \
+    -i https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg \
+    --model_name PP-DocLayoutV3
+```
+
 ### PP-DocLayoutV2
 
 PP-DocLayoutV2 是在版面检测模型 [PP-DocLayout_plus-L](./layout_detection.md)（基于 RT-DETR-L 模型） 的基础上级联一个含 6 层 Transformer 层的轻量级指针网络（Pointer network）组成，原先 PP-DocLayout_plus-L 部分继续用于版面检测，识别文档图像中的不同元素（如文字、图表、图像、公式、段落、摘要、参考文献等），将其归类为预定义的类别并确定这些区域在文档中的位置。检测到的边界框和类别标签作为后续的指针网络的输入来对版面元素进行排序从而得到正确的阅读顺序。

@@ -52,6 +52,23 @@ paddleocr layout_detection \
     --model_name PP-DocLayoutV4
 ```
 
+### PP-DocLayoutV3
+
+PP-DocLayoutV3 (presented in the [RT-DocLayout paper](https://arxiv.org/abs/2606.23344)) is the layout analysis model used in PaddleOCR-VL-1.5 and PaddleOCR-VL-1.6. Built on RT-DETR, it unifies element classification, bounding-box detection, pixel-level segmentation, and reading-order prediction within a single query-based decoder.
+
+- **Joint geometric and structural learning.** Predicting element classes, bounding boxes, pixel-level masks, and reading order jointly in one decoder improves layout analysis under real-world distortions such as warping, skew, and perspective changes.
+- **Multi-engine inference support.** Supports `paddle_static`, `paddle_dynamic`, `transformers`, and `onnxruntime` inference engines. See the [Inference Engine](#4-inference-engine) section below for benchmark latency and weight conversion details.
+
+For full model details and weights, see the [Hugging Face model card](https://huggingface.co/PaddlePaddle/PP-DocLayoutV3) and [Papers](../../papers.en.md#paper-rt-doclayout). For custom fine-tuning and secondary development, refer to the secondary development section later in this guide and the PaddleX fine-tuning documentation.
+
+Run PP-DocLayoutV3 as a standalone model with the PaddleOCR CLI.
+
+```bash
+paddleocr layout_detection \
+    -i https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/layout.jpg \
+    --model_name PP-DocLayoutV3
+```
+
 ### PP-DocLayoutV2
 
 PP-DocLayoutV2 combines the RT-DETR-L layout detector [PP-DocLayout_plus-L](./layout_detection.en.md) with a lightweight pointer network that has six Transformer layers. The detector assigns classes and locations to document elements such as text, charts, images, formulas, paragraphs, abstracts, and references. The pointer network uses the detected boxes and classes to recover the reading order.
@@ -157,7 +174,7 @@ You can also integrate the model inference from the layout area detection module
 ```python
 from paddleocr import LayoutDetection
 
-model = LayoutDetection(model_name="PP-DocLayoutV2")
+model = LayoutDetection(model_name="PP-DocLayoutV3")
 output = model.predict("layout.jpg", batch_size=1, layout_nms=True)
 for res in output:
     res.print()
@@ -173,7 +190,7 @@ If you choose `transformers` as the inference engine, make sure the Transformers
 from paddleocr import LayoutDetection
 
 model = LayoutDetection(
-    model_name="PP-DocLayoutV2",
+    model_name="PP-DocLayoutV3",
     engine="transformers",
 )
 output = model.predict("layout.jpg", batch_size=1, layout_nms=True)
@@ -189,7 +206,7 @@ If you choose `onnxruntime` as the inference engine, make sure the ONNX Runtime 
 from paddleocr import LayoutDetection
 
 model = LayoutDetection(
-    model_name="PP-DocLayoutV2",
+    model_name="PP-DocLayoutV3",
     engine="onnxruntime",
 )
 output = model.predict("layout.jpg", batch_size=1, layout_nms=True)
