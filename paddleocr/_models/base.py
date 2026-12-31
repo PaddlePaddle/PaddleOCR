@@ -23,6 +23,7 @@ from .._common_args import (
     parse_common_args,
     prepare_common_init_args,
 )
+from .._utils.version import check_paddle_version_for_model
 
 _DEFAULT_ENABLE_HPI = False
 
@@ -69,6 +70,7 @@ class PaddleXPredictorWrapper(metaclass=abc.ABCMeta):
         return {}
 
     def _create_paddlex_predictor(self):
+        check_paddle_version_for_model(self._model_name)
         kwargs = prepare_common_init_args(self._model_name, self._common_args)
         kwargs = {**self._get_extra_paddlex_predictor_init_args(), **kwargs}
         # Should we check model names?

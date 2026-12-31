@@ -26,6 +26,7 @@ from .._common_args import (
     parse_common_args,
     prepare_common_init_args,
 )
+from .._utils.version import check_paddle_version_for_config
 
 _DEFAULT_ENABLE_HPI = None
 
@@ -100,6 +101,7 @@ class PaddleXPipelineWrapper(metaclass=abc.ABCMeta):
         return _merge_dicts(config, overrides)
 
     def _create_paddlex_pipeline(self):
+        check_paddle_version_for_config(self._merged_paddlex_config)
         kwargs = prepare_common_init_args(None, self._common_args)
         try:
             return create_pipeline(config=self._merged_paddlex_config, **kwargs)
