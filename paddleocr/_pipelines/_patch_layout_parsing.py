@@ -19,8 +19,13 @@ Patches for paddlex layout parsing utilities to fix:
   overlap calculations.
 - ValueError in calculate_minimum_enclosing_bbox when the bounding box list
   is empty, which can happen when overflow causes all overlap matches to fail.
+- Vertical text columns being dropped in LayoutBlock.group_boxes_into_lines
+  when a block contains one very narrow box, because the width filter used
+  the narrowest line as the reference instead of the median.
 
-See: https://github.com/PaddlePaddle/PaddleOCR/issues/17503
+See:
+- https://github.com/PaddlePaddle/PaddleOCR/issues/17503
+- https://github.com/PaddlePaddle/PaddleOCR/issues/18615
 """
 
 import logging
@@ -98,10 +103,106 @@ def _fixed_calculate_minimum_enclosing_bbox(bboxes):
     return np.array([min_x, min_y, max_x, max_y])
 
 
+def _narrow_line_mask(line_heights):
+    """
+    Return a boolean mask marking narrow outlier lines that should be dropped.
+
+    For vertical text, a line's height is its column width. A line is
+    considered narrow when its height is less than half the median height.
+    Narrow lines are only marked for removal when they are a minority
+    (less than 40% of all lines), so blocks made mostly of narrow lines are
+    kept unchanged. Using the median instead of the minimum as the reference
+    prevents a single narrow box (e.g. a speck or stray mark) from causing
+    normal columns to be removed.
+    """
+    heights = np.asarray(line_heights, dtype=np.float64)
+    if heights.size == 0:
+        return np.zeros(0, dtype=bool)
+
+    narrow = heights < np.median(heights) * 0.5
+    if np.sum(narrow) >= heights.size * 0.4:
+        return np.zeros(heights.size, dtype=bool)
+    return narrow
+
+
+def _fixed_group_boxes_into_lines(self, ocr_rec_res, line_height_iou_threshold):
+    """
+    Group the bounding boxes into lines based on their direction.
+
+    This mirrors paddlex's LayoutBlock.group_boxes_into_lines, except that the
+    vertical-line width filter drops narrow outlier lines relative to the
+    median line height instead of the narrowest line. See issue #18615.
+    """
+    from paddlex.inference.pipelines.layout_parsing.layout_objects import (
+        TextLine,
+        TextSpan,
+    )
+    from paddlex.inference.pipelines.layout_parsing.utils import (
+        calculate_projection_overlap_ratio,
+    )
+
+    rec_boxes = ocr_rec_res["boxes"]
+    rec_texts = ocr_rec_res["rec_texts"]
+    rec_labels = ocr_rec_res["rec_labels"]
+
+    text_boxes = [
+        rec_boxes[i] for i in range(len(rec_boxes)) if rec_labels[i] == "text"
+    ]
+    direction = self.calculate_text_line_direction(text_boxes)
+    self.update_direction(direction)
+
+    spans = [TextSpan(*span) for span in zip(rec_boxes, rec_texts, rec_labels)]
+
+    if not spans:
+        return []
+
+    # sort spans by direction
+    if self.direction == "vertical":
+        spans.sort(key=lambda span: span.box[0], reverse=True)  # sort by x coordinate
+        match_direction = "horizontal"
+    else:
+        spans.sort(key=lambda span: span.box[1], reverse=False)  # sort by y coordinate
+        match_direction = "vertical"
+
+    lines = []
+    current_line = TextLine([spans[0]], direction=self.direction)
+
+    for span in spans[1:]:
+        overlap_ratio = calculate_projection_overlap_ratio(
+            current_line.region_box, span.box, match_direction, mode="small"
+        )
+
+        if overlap_ratio >= line_height_iou_threshold:
+            current_line.add_span(span)
+        else:
+            lines.append(current_line)
+            current_line = TextLine([span], direction=self.direction)
+
+    lines.append(current_line)
+
+    if lines and self.direction == "vertical":
+        line_heights = np.array([line.height for line in lines])
+        drop_mask = _narrow_line_mask(line_heights)
+        if np.any(drop_mask):
+            lines = [line for line, drop in zip(lines, drop_mask) if not drop]
+
+    # calculate the average height of the text line
+    if lines:
+        line_heights = [line.height for line in lines]
+        line_widths = [line.width for line in lines]
+        self.text_line_height = np.mean(line_heights)
+        self.text_line_width = np.mean(line_widths)
+    else:
+        self.text_line_height = 0
+        self.text_line_width = 0
+
+    return lines
+
+
 def apply_patches():
     """
-    Apply patches to paddlex layout parsing utilities to fix integer overflow
-    and empty bounding box errors.
+    Apply patches to paddlex layout parsing utilities to fix integer overflow,
+    empty bounding box errors, and dropped vertical text columns.
 
     This function is idempotent and safe to call multiple times.
     """
@@ -110,8 +211,8 @@ def apply_patches():
         return
 
     try:
+        import paddlex.inference.pipelines.layout_parsing.layout_objects as lp_objects
         import paddlex.inference.pipelines.layout_parsing.utils as lp_utils
-        import paddlex.inference.pipelines.layout_parsing.pipeline_v2 as lp_pipeline
     except ImportError:
         logger.debug("paddlex layout parsing modules not available; skipping patches")
         return
@@ -120,14 +221,23 @@ def apply_patches():
     lp_utils.calculate_overlap_ratio = _fixed_calculate_overlap_ratio
     lp_utils.calculate_minimum_enclosing_bbox = _fixed_calculate_minimum_enclosing_bbox
 
+    # Patch the vertical line width filter
+    lp_objects.LayoutBlock.group_boxes_into_lines = _fixed_group_boxes_into_lines
+
     # Also patch the references imported directly into pipeline_v2, since
     # Python binds names at import time
-    if hasattr(lp_pipeline, "calculate_overlap_ratio"):
-        lp_pipeline.calculate_overlap_ratio = _fixed_calculate_overlap_ratio
-    if hasattr(lp_pipeline, "calculate_minimum_enclosing_bbox"):
-        lp_pipeline.calculate_minimum_enclosing_bbox = (
-            _fixed_calculate_minimum_enclosing_bbox
-        )
+    try:
+        import paddlex.inference.pipelines.layout_parsing.pipeline_v2 as lp_pipeline
+    except ImportError:
+        lp_pipeline = None
+
+    if lp_pipeline is not None:
+        if hasattr(lp_pipeline, "calculate_overlap_ratio"):
+            lp_pipeline.calculate_overlap_ratio = _fixed_calculate_overlap_ratio
+        if hasattr(lp_pipeline, "calculate_minimum_enclosing_bbox"):
+            lp_pipeline.calculate_minimum_enclosing_bbox = (
+                _fixed_calculate_minimum_enclosing_bbox
+            )
 
     _patched = True
-    logger.debug("Applied layout parsing patches for issue #17503")
+    logger.debug("Applied layout parsing patches for issues #17503 and #18615")
