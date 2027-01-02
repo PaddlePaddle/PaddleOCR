@@ -105,12 +105,10 @@ class MakeBorderMap(object):
         polygon[:, 0] = polygon[:, 0] - xmin
         polygon[:, 1] = polygon[:, 1] - ymin
 
-        xs = np.broadcast_to(
-            np.linspace(0, width - 1, num=width).reshape(1, width), (height, width)
-        )
-        ys = np.broadcast_to(
-            np.linspace(0, height - 1, num=height).reshape(height, 1), (height, width)
-        )
+        # Square the x and y offsets once per column and row. The addition
+        # in _distance broadcasts the two vectors to the full pixel grid.
+        xs = np.arange(width, dtype=np.float64)[None, :]
+        ys = np.arange(height, dtype=np.float64)[:, None]
 
         distance_map = np.zeros((polygon.shape[0], height, width), dtype=np.float32)
         for i in range(polygon.shape[0]):
@@ -139,7 +137,6 @@ class MakeBorderMap(object):
         xs: coordinates in the second axis
         point_1, point_2: (x, y), the end of the line
         """
-        height, width = xs.shape[:2]
         square_distance_1 = np.square(xs - point_1[0]) + np.square(ys - point_1[1])
         square_distance_2 = np.square(xs - point_2[0]) + np.square(ys - point_2[1])
         square_distance = np.square(point_1[0] - point_2[0]) + np.square(
